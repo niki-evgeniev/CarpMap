@@ -38,6 +38,7 @@
 <body>
 <th:block th:replace="~{fragments/topbar}"></th:block>
 <th:block th:replace="~{fragments/navbar}"></th:block>
+<th:block th:replace="~{fragments/spinner}"></th:block>
 <header class="cd__intro">
     <h1 class="text-center"
         th:text="'Язовир ' + *{details.name}">Язовир</h1>
@@ -104,7 +105,7 @@
                          th:text="'Тип : ' + *{reservoirType}">
                     </div>
                     <div th:if="*{elevationMeters} != null"
-                            class="category text-bold text-start">
+                         class="category text-bold text-start">
                         Надморска Височина :
                         <span style="text-decoration: underline;"
                               th:text="*{elevationMeters} + ' м.'"></span>
