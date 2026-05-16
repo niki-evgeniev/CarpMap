@@ -27,29 +27,19 @@ public class ReservoirsAddDTO {
     @Size(min = 3, max = 40, message = "Name for Reservoirs length must be between 3 and 40 character!")
     private String name;
 
-
     private String latitude;
-
 
     private String longitude;
 
-
     private String iFrameMap;
-
 
     private String mainUrlImage;
 
-
     private String urlImage2;
 
-
-    @NotNull
     private String urlImage3;
 
-
-    @NotNull
     private String urlImage4;
-
 
     @NotNull
     private ReservoirType reservoirType;

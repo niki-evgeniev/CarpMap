@@ -12,8 +12,8 @@ spring:
     password: 12345
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 25MB
+      max-file-size: 25MB
+      max-request-size: 55MB
   mvc:
     hiddenmethod:
       filter:
@@ -70,13 +70,18 @@ logging:
     #    org.hibernate.SQL: DEBUG
     org.hibernate.orm.jdbc.bind: INFO
     org.springframework.security: INFO
-    org.thymeleaf: DEBUG
-    org.apache.coyote.http11.Http11Processor: DEBUG
-    org.apache.tomcat.util.net: DEBUG
+#    org.thymeleaf: DEBUG
+#    org.apache.coyote.http11.Http11Processor: DEBUG
+#    org.apache.tomcat.util.net: DEBUG
+#    org.apache.tomcat.util.http: DEBUG
+#    org.springframework.web.multipart: DEBUG
+    org.apache.catalina: DEBUG
+    org.apache.catalina.core.ApplicationFilterChain: DEBUG
 server:
   tomcat:
     max-http-form-post-size: 25MB
     max-swallow-size: 25MB
+    max-part-count: 500
   error:
     whitelabel:
       enabled: false
