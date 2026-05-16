@@ -10,11 +10,13 @@
     <meta name="keywords" content="язовири, информация за язовири,  водоеми,
         състоянието на язовирите, наличен обем вада, състояние нивата на вода на язовирите, ниво на водата на язовирите, налична вода в язовирите">
     <meta name="title" content="Състояние на язовирите в България - ниво на водата, полезен обем, наличен обем и други">
-    <meta name="description" content="Актуален списък на язовирите с информация за ниво на водата, наличен и максимален обем, санитарен обем и снимка. Разгледайте детайлни данни за всеки водоем.">
+    <meta name="description"
+          content="Актуален списък на язовирите с информация за ниво на водата, наличен и максимален обем, санитарен обем и снимка. Разгледайте детайлни данни за всеки водоем.">
     <meta name="author" content="Nikolay">
     <meta name="robots" content="index, follow">
     <meta property="og:title" content="Състояние на язовирите - Carpmap.bg">
-    <meta property="og:description" content="Актуален списък на язовирите с информация за ниво на водата, наличен и максимален обем, санитарен обем и снимка. Разгледайте детайлни данни за всеки водоем.">
+    <meta property="og:description"
+          content="Актуален списък на язовирите с информация за ниво на водата, наличен и максимален обем, санитарен обем и снимка. Разгледайте детайлни данни за всеки водоем.">
     <meta property="og:url" content="https://carpmap.bg/info">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="bg_BG">
@@ -23,7 +25,8 @@
     <th:block th:replace="~{fragments/facebook}"></th:block>
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Нива на водата в язовири">
-    <meta name="twitter:description" content="Състояние на язовирите в България - ниво на водата, полезен обем, наличен обем и други">
+    <meta name="twitter:description"
+          content="Състояние на язовирите в България - ниво на водата, полезен обем, наличен обем и други">
     <meta name="twitter:url" content="https://carpmap.bg/info">
     <meta name="twitter:image"
           content="https://carpmap.bg/images/seo/p39fszwndstrcyovmpxk.jpg">
@@ -35,6 +38,7 @@
 <body>
 <th:block th:replace="~{fragments/topbar}"></th:block>
 <th:block th:replace="~{fragments/navbar}"></th:block>
+<th:block th:replace="~{fragments/spinner}"></th:block>
 <div class="container-fluid bg-breadcrumb reservoirPicCover">
     <div class="container text-center py-5" style="max-width: 900px;">
         <h1 class="text-white display-3 mb-4 reservoirH1Tag">Състоянието на язовирите в България</h1>
@@ -43,7 +47,7 @@
         <h5 class="text-center text-white reservoirH2Tag">Информацията е актуализирана от : <b>МОСВ</b></h5>
     </div>
 </div>
-<div  th:if="${infoReservoirsDetails.isEmpty()}">
+<div th:if="${infoReservoirsDetails.isEmpty()}">
     <br>
     <br>
     <br>
@@ -90,8 +94,8 @@
     </ul>
 </nav>
 <div th:if="${!infoReservoirsDetails.isEmpty()}"
-        class="container-fluid  position-relative mb-2 " >
-    <div class="container" >
+     class="container-fluid  position-relative mb-2 ">
+    <div class="container">
         <form th:method="GET"
               th:action="@{/searchReservoir}"
               th:object="${searchDTO}">
@@ -122,10 +126,10 @@
          th:object="${reservoir}">
         <div class="col-md-6">
             <div class="main-description px-2">
-            <h1 class="category text-bold text-center"
-                style="font-size: 22px"
-                th:text="'Язовир : ' + *{name}">
-            </h1>
+                <h1 class="category text-bold text-center"
+                    style="font-size: 22px"
+                    th:text="'Язовир : ' + *{name}">
+                </h1>
             </div>
             <div class="main-img">
                 <img class="img-fluid img-detail"
@@ -154,7 +158,7 @@
                 </div>
                 <br>
                 <div th:if="*{urlName != null}"
-                        class="explore-open-close-part">
+                     class="explore-open-close-part">
                     <div class="row">
                         <div class="col-sm-12 text-start">
                             <a class="btn btn-primary rounded-pill py-2 px-4 ms-lg-2"
