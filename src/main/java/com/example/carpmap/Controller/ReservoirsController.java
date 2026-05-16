@@ -174,7 +174,6 @@ public class ReservoirsController {
             modelAndView.addObject("padR", padR);
             modelAndView.addObject("padT", padT);
             modelAndView.addObject("padB", padB);
-
         }
 
         modelAndView.addObject("details", reservoirsDetailsDTO);

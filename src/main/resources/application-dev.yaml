@@ -70,10 +70,13 @@ logging:
     #    org.hibernate.SQL: DEBUG
     org.hibernate.orm.jdbc.bind: INFO
     org.springframework.security: INFO
-#    org.thymeleaf: DEBUG
-#    org.apache.coyote.http11.Http11Processor: DEBUG
-#    org.apache.tomcat.util.net: DEBUG
+    org.thymeleaf: DEBUG
+    org.apache.coyote.http11.Http11Processor: DEBUG
+    org.apache.tomcat.util.net: DEBUG
 server:
+  tomcat:
+    max-http-form-post-size: 25MB
+    max-swallow-size: 25MB
   error:
     whitelabel:
       enabled: false

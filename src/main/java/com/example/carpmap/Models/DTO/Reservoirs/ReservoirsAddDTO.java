@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,26 +28,18 @@ public class ReservoirsAddDTO {
     private String name;
 
 
-    @NotEmpty(message = "Reservoirs latitude must not be empty")
-    @Size(min = 3, max = 20, message = "Latitude for Reservoirs length must be between 3 and 20 character!")
     private String latitude;
 
 
-    @NotEmpty(message = "Reservoirs longitude must not be empty")
-    @Size(min = 3, max = 20, message = "Longitude for Reservoirs length must be between 3 and 20 character!")
     private String longitude;
 
 
     private String iFrameMap;
 
 
-    @NotEmpty(message = "Reservoirs URL Image must not be empty")
-    @Size(min = 3, max = 240, message = "URL Image for Reservoirs  length must be between 3 and 20 character!")
     private String mainUrlImage;
 
 
-    @NotEmpty(message = "Reservoirs URL Image must not be empty")
-    @Size(min = 3, max = 240, message = "URL Image for Reservoirs  length must be between 3 and 20 character!")
     private String urlImage2;
 
 
@@ -79,6 +72,8 @@ public class ReservoirsAddDTO {
 
     @NotEmpty(message = "Select at least 1 type of fish")
     private String[] fishName;
+
+    private MultipartFile image;
 
 
     public ReservoirsAddDTO() {
@@ -204,4 +199,11 @@ public class ReservoirsAddDTO {
         this.fishName = fishName;
     }
 
+    public MultipartFile getImage() {
+        return image;
+    }
+
+    public void setImage(MultipartFile image) {
+        this.image = image;
+    }
 }

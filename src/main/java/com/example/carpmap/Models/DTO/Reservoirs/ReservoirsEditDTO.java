@@ -52,6 +52,8 @@ public class ReservoirsEditDTO {
 
     private String facebookGroup;
 
+    private Integer elevationMeters;
+
     @NotNull
     private ReservoirType reservoirType;
 
@@ -218,5 +220,13 @@ public class ReservoirsEditDTO {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public Integer getElevationMeters() {
+        return elevationMeters;
+    }
+
+    public void setElevationMeters(Integer elevationMeters) {
+        this.elevationMeters = elevationMeters;
     }
 }
