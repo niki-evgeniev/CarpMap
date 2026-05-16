@@ -40,6 +40,7 @@ public class SecurityConfiguration {
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
                         .requestMatchers("/js/**", "/lib/**", "/css/**", "/images/**").permitAll()
                         .requestMatchers("/home", "/about", "/blog", "/contact",
+                                "/fishing/noshten-ribolov-2026","/fishing/zabrana-za-ribolov-2026",
                                 "/fish-list-type/fishing-type", "/fish-list-type/**",
                                 "/announced", "/donate", "/cookiePolicy", "/subscribe/send",
                                 "/gallery", "/search", "/info").permitAll()
