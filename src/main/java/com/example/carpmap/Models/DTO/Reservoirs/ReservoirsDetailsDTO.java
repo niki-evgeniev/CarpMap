@@ -22,10 +22,6 @@ public class ReservoirsDetailsDTO {
 
     private String urlImage;
 
-    private String latitude;
-
-    private String longitude;
-
     private String phone;
 
     private String facebookGroup;
@@ -42,7 +38,8 @@ public class ReservoirsDetailsDTO {
 
     private String fishNames;
 
-    private List<FishNameDTO> fishNameDTO;
+    private Integer elevationMeters;
+
 
     public ReservoirsDetailsDTO() {
     }
@@ -103,21 +100,6 @@ public class ReservoirsDetailsDTO {
         this.urlImage = urlImage;
     }
 
-    public String getLatitude() {
-        return latitude;
-    }
-
-    public void setLatitude(String latitude) {
-        this.latitude = latitude;
-    }
-
-    public String getLongitude() {
-        return longitude;
-    }
-
-    public void setLongitude(String longitude) {
-        this.longitude = longitude;
-    }
 
     public String getiFrameMap() {
         return iFrameMap;
@@ -159,20 +141,20 @@ public class ReservoirsDetailsDTO {
         this.reservoirType = reservoirType;
     }
 
+    public Integer getElevationMeters() {
+        return elevationMeters;
+    }
+
+    public void setElevationMeters(Integer elevationMeters) {
+        this.elevationMeters = elevationMeters;
+    }
+
     public String getFishNames() {
         return fishNames;
     }
 
     public void setFishNames(String fishNames) {
         this.fishNames = fishNames;
-    }
-
-    public List<FishNameDTO> getFishNameDTO() {
-        return fishNameDTO;
-    }
-
-    public void setFishNameDTO(List<FishNameDTO> fishNameDTO) {
-        this.fishNameDTO = fishNameDTO;
     }
 
     public String getFacebookGroup() {

@@ -97,19 +97,20 @@
                          th:text="'Намира се в : ' + *{country}">
                     </div>
                     <div class="category text-bold text-start"
-                         th:text="'близо до  : ' + *{city}">
+                         th:text="'Близо до  : ' + *{city}">
                     </div>
                     <br>
                     <div class="category text-bold text-start"
                          th:text="'Тип : ' + *{reservoirType}">
                     </div>
-                    <div class="product-title text-bold my-3 text-start"
-                         sec:authorize="hasRole('ADMIN') or hasRole('MODERATOR')"
-                         th:text="'Kординати - Latitude: ' + *{latitude}">
+                    <div class="category text-bold text-start">
+                        Надморска Височина :
+                        <span style="text-decoration: underline;"
+                              th:text="*{elevationMeters} + 'м.'"></span>
                     </div>
-                    <div class="product-title text-bold my-3 text-start"
-                         sec:authorize="hasRole('ADMIN') or hasRole('MODERATOR')"
-                         th:text="'Kординати - Longitude: ' + *{longitude}">
+                    <div class="category text-bold text-start"
+                         th:text="'Разгледан : ' + *{countVisitors} + ' пъти'">
+
                     </div>
                     <div class="product-title text-bold my-3 text-start"
                          sec:authorize="hasRole('ADMIN') or hasRole('MODERATOR')"

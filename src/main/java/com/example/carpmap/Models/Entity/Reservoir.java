@@ -65,6 +65,9 @@ public class Reservoir extends BaseEntity {
     @Column(name = "count_visitors")
     private Integer countVisitors;
 
+    @Column(name = "elevation_meters")
+    private Integer elevationMeters;
+
     @ManyToOne
     private User user;
 
@@ -240,5 +243,13 @@ public class Reservoir extends BaseEntity {
 
     public void setFish(List<Fish> fish) {
         this.fish = fish;
+    }
+
+    public Integer getElevationMeters() {
+        return elevationMeters;
+    }
+
+    public void setElevationMeters(Integer elevationMeters) {
+        this.elevationMeters = elevationMeters;
     }
 }
