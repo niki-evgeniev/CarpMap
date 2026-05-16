@@ -103,7 +103,8 @@
                     <div class="category text-bold text-start"
                          th:text="'Тип : ' + *{reservoirType}">
                     </div>
-                    <div class="category text-bold text-start">
+                    <div th:if="*{elevationMeters} != null"
+                            class="category text-bold text-start">
                         Надморска Височина :
                         <span style="text-decoration: underline;"
                               th:text="*{elevationMeters} + 'м.'"></span>
