@@ -236,10 +236,10 @@
 
     </div>
     <!-- Gallery Start -->
-    <div class="container-fluid gallery py-5 my-3">
-        <div class="mx-auto text-center mb-5" style="
-
-        max-width: 900px;">
+    <div th:if="${pictures != null and !pictures.isEmpty()}"
+            class="container-fluid gallery py-5 my-3">
+        <div class="mx-auto text-center mb-5"
+             style="max-width: 900px;">
             <h2 class="mb-4">Галерия</h2>
             <h2 class="details-title text-color mb-1"
                 th:text="'Галерия от най-популярните снимки на язовир ' + ${details.name}"></h2>
@@ -268,6 +268,15 @@
                      th:text="'Снимки от различни източници.'">
                 </div>
             </div>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(pictures)}"
+         class="container-fluid gallery py-5 my-3">
+        <div class="mx-auto text-center mb-5"
+             style="max-width: 900px;">
+            <h2 class="details-title text-color mb-1 text-start">Галерия</h2>
+            <br>
+            <h2 class="details-title text-color mb-1 text-start">Няма добавени снимки</h2>
         </div>
     </div>
     <div class="col-sm-12 text-center"

@@ -83,21 +83,23 @@ public class PictureServiceImpl implements PictureService {
         if (reservoirByName.isPresent()) {
             Long id = reservoirByName.get().getId();
             List<Picture> allByReservoirId = pictureRepository.findAllByReservoirId(id);
-            Picture picture = allByReservoirId.get(0);
-            if (!picture.isLoadFromDisk()) {
-                List<ReservoirPicturesDTO> allPicture = allByReservoirId.stream()
-                        .map(this::reservoirPicturesDTO)
-                        .toList();
-                return allPicture;
-            } else {
-                List<ReservoirPicturesDTO> allFromDisk = new ArrayList<>();
-                for (Picture pic : allByReservoirId) {
-                    String imageDiskUrl = pic.getImageDiskUrl();
-                    ReservoirPicturesDTO reservoirPicturesDTO = new ReservoirPicturesDTO();
-                    reservoirPicturesDTO.setImageURL(imageDiskUrl);
-                    allFromDisk.add(reservoirPicturesDTO);
+            if (!allByReservoirId.isEmpty()) {
+                Picture picture = allByReservoirId.get(0);
+                if (!picture.isLoadFromDisk()) {
+                    List<ReservoirPicturesDTO> allPicture = allByReservoirId.stream()
+                            .map(this::reservoirPicturesDTO)
+                            .toList();
+                    return allPicture;
+                } else {
+                    List<ReservoirPicturesDTO> allFromDisk = new ArrayList<>();
+                    for (Picture pic : allByReservoirId) {
+                        String imageDiskUrl = pic.getImageDiskUrl();
+                        ReservoirPicturesDTO reservoirPicturesDTO = new ReservoirPicturesDTO();
+                        reservoirPicturesDTO.setImageURL(imageDiskUrl);
+                        allFromDisk.add(reservoirPicturesDTO);
+                    }
+                    return allFromDisk;
                 }
-                return allFromDisk;
             }
         }
 

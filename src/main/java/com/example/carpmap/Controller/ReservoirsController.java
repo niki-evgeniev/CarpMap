@@ -143,10 +143,10 @@ public class ReservoirsController {
 
         String name = reservoirsDetailsDTO.getName();
         List<ReservoirPicturesDTO> reservoirPicturesList = pictureService.getAllReservoirPictureByName(name);
-        if (reservoirPicturesList == null) {
-            return new ModelAndView("errors/errorFindPage");
-
-        }
+//        if (reservoirPicturesList == null) {
+//            return new ModelAndView("errors/errorFindPage");
+//
+//        }
         InfoReservoirDTO infoReservoirDTO = informationService.getInfoReservoir(name);
 
         List<DiagramInfoDTO> diagramInfo = informationService.getDiagramInformation(name);
