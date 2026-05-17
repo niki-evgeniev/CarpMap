@@ -131,71 +131,6 @@
                             </div>
                             <h6 class="card-title text-center">Add Image </h6>
                             <div class="row mb-3">
-                                <label for="mainUrlImage"
-                                       class="col-sm-2 col-form-label">Add main url image</label>
-                                <div class="col-sm-10">
-                                    <input th:field="*{mainUrlImage}"
-                                           th:errorclass="is-invalid"
-                                           type="text"
-                                           name="mainUrlImage"
-                                           id="mainUrlImage"
-                                           class="form-control">
-                                    <div class="text-primary text-center"
-                                         th:if="${#fields.hasErrors('mainUrlImage')}"
-                                         th:errors="*{mainUrlImage}">Please, enter your mainUrlImage!
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label for="urlImage2"
-                                       class="col-sm-2 col-form-label">Add url image 2</label>
-                                <div class="col-sm-10">
-                                    <input th:field="*{urlImage2}"
-                                           th:errorclass="is-invalid"
-                                           type="text"
-                                           name="urlImage2"
-                                           id="urlImage2"
-                                           class="form-control">
-                                    <div class="text-primary text-center"
-                                         th:if="${#fields.hasErrors('urlImage2')}"
-                                         th:errors="*{urlImage2}">Please, enter your urlImage!
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label for="urlImage3"
-                                       class="col-sm-2 col-form-label">Add url image 3</label>
-                                <div class="col-sm-10">
-                                    <input th:field="*{urlImage3}"
-                                           th:errorclass="is-invalid"
-                                           type="text"
-                                           name="urlImage3"
-                                           id="urlImage3"
-                                           class="form-control">
-                                    <div class="text-primary text-center"
-                                         th:if="${#fields.hasErrors('urlImage3')}"
-                                         th:errors="*{urlImage3}">Please, enter your urlImage!
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label for="urlImage4"
-                                       class="col-sm-2 col-form-label">Add url image 4</label>
-                                <div class="col-sm-10">
-                                    <input th:field="*{urlImage4}"
-                                           th:errorclass="is-invalid"
-                                           type="text"
-                                           name="urlImage4"
-                                           id="urlImage4"
-                                           class="form-control">
-                                    <div class="text-primary text-center"
-                                         th:if="${#fields.hasErrors('urlImage4')}"
-                                         th:errors="*{urlImage4}">Please, enter your urlImage!
-                                    </div>
-                                </div>
-                            </div>
-                            <!--                            END-->
-                            <div class="row mb-3">
                                 <label for="image"
                                        class="col-sm-2 col-form-label">Image Upload</label>
                                 <div class="col-sm-10">
@@ -291,12 +226,12 @@
                                             id="reservoirType"
                                             name="reservoirType"
                                             class="form-select" aria-label="Default select example">
-<!--                                        <option value="">Open this select menu</option>-->
-<!--                                        <option th:each="type : ${T(com.example.carpmap.Models.Enums.ReservoirType).values()}"-->
-<!--                                                th:text="${type}"-->
-<!--                                                th:value="${type}"-->
-<!--                                                value="1">One-->
-<!--                                        </option>-->
+                                        <option value="">Open this select menu</option>
+                                        <option th:each="type : ${T(com.example.carpmap.Models.Enums.ReservoirType).values()}"
+                                                th:text="${type}"
+                                                th:value="${type}"
+                                                value="1">One
+                                        </option>
                                     </select>
                                 </div>
                             </div>

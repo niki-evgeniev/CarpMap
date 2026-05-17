@@ -1,10 +1,7 @@
 package com.example.carpmap.Service.Impl;
 
 import com.example.carpmap.Models.DTO.Reservoirs.*;
-import com.example.carpmap.Models.Entity.Country;
-import com.example.carpmap.Models.Entity.Fish;
-import com.example.carpmap.Models.Entity.Reservoir;
-import com.example.carpmap.Models.Entity.User;
+import com.example.carpmap.Models.Entity.*;
 import com.example.carpmap.Models.Enums.ReservoirType;
 import com.example.carpmap.Repository.CountryRepository;
 import com.example.carpmap.Repository.FishRepository;
@@ -23,7 +20,15 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +50,9 @@ public class ReservoirsServiceImpl implements ReservoirsService {
     private final FishRepository fishRepository;
     private final PictureService pictureService;
     private final ConvertorBgToEn convertorBgToEn;
+//    private final static String IMAGE_PATH = "./imagesApp/reservoirs/";
+    private static final String IMAGE_PATH = "./imagesApp/";
+    private static final String RESERVOIRS_FOLDER = "reservoirs/";
 
 
     public ReservoirsServiceImpl(ModelMapper modelMapper, ReservoirRepository reservoirRepository,
@@ -60,38 +68,138 @@ public class ReservoirsServiceImpl implements ReservoirsService {
         this.convertorBgToEn = convertorBgToEn;
     }
 
+    //    @Override
+//    public boolean addReservoirs(ReservoirsAddDTO reservoirsAddDTO, UserDetails userDetails) {
+//        Reservoir addNewReservoirs = modelMapper.map(reservoirsAddDTO, Reservoir.class);
+//        Optional<Country> country = countryRepository.findByCountry(reservoirsAddDTO.getCountry());
+//        MultipartFile multipartFile = reservoirsAddDTO.getImage();
+//        String pictureName = reservoirsAddDTO.getName();
+//        String imagePath = IMAGE_PATH.substring(1);
+//        String urlName = reservoirsAddDTO.getName().toLowerCase().trim();
+//        String engName = convertorBgToEn.convertCyrillicToLatin(urlName);
+//
+//
+//        if (country.isPresent()) {
+//            addNewReservoirs.setCountry(country.get());
+//            Optional<User> findUser = userRepository.findByUsername(userDetails.getUsername());
+//
+//            if (findUser.isPresent()) {
+//                List<Fish> fish = getFish(reservoirsAddDTO);
+//                try {
+//                    File file = new File(IMAGE_PATH + pictureName);
+//                    file.getParentFile().mkdirs();
+//                    file.createNewFile();
+//
+//                    OutputStream outputStream = new FileOutputStream(file);
+//
+//                    outputStream.write(multipartFile.getBytes());
+//                    Optional<User> user = userRepository.findByUsername(userDetails.getUsername());
+//                    outputStream.close();
+//                } catch (IOException e) {
+//                    System.out.println(e.getMessage());
+//                }
+//                addNewReservoirs.setFish(fish);
+//                addNewReservoirs.setUser(findUser.get());
+//                String createUrlName = convertorBgToEn.convertCyrillicToLatin(addNewReservoirs.getName()).toLowerCase();
+//                addNewReservoirs.setUrlName(createUrlName);
+//                reservoirRepository.save(addNewReservoirs);
+//                System.out.printf(SUCCESSFUL_ADD_RESERVOIR,
+//                        reservoirsAddDTO.getName(), reservoirsAddDTO.getCountry());
+//
+//                return true;
+//            } else {
+//                System.out.printf(USER_WHO_ADD_RESERVOIRS_NOT_FOUND,
+//                        reservoirsAddDTO.getName());
+//            }
+//        }
+//        System.out.printf(COUNTRY_NOT_FOUND, reservoirsAddDTO.getCountry());
+//        return false;
+//    }
     @Override
     public boolean addReservoirs(ReservoirsAddDTO reservoirsAddDTO, UserDetails userDetails) {
-        Reservoir addNewReservoirs = modelMapper.map(reservoirsAddDTO, Reservoir.class);
+
         Optional<Country> country = countryRepository.findByCountry(reservoirsAddDTO.getCountry());
-        List<String> pictureLink = List.of(reservoirsAddDTO.getUrlImage2(),
-                reservoirsAddDTO.getUrlImage3(), reservoirsAddDTO.getUrlImage4());
 
-        if (country.isPresent()) {
-            addNewReservoirs.setCountry(country.get());
-            Optional<User> findUser = userRepository.findByUsername(userDetails.getUsername());
-
-            if (findUser.isPresent()) {
-                List<Fish> fish = getFish(reservoirsAddDTO);
-
-                addNewReservoirs.setFish(fish);
-                addNewReservoirs.setUser(findUser.get());
-                String createUrlName = convertorBgToEn.convertCyrillicToLatin(addNewReservoirs.getName()).toLowerCase();
-                addNewReservoirs.setUrlName(createUrlName);
-                reservoirRepository.save(addNewReservoirs);
-                System.out.printf(SUCCESSFUL_ADD_RESERVOIR,
-                        reservoirsAddDTO.getName(), reservoirsAddDTO.getCountry());
-
-                pictureService.saveImages(pictureLink, addNewReservoirs);
-                return true;
-            } else {
-                System.out.printf(USER_WHO_ADD_RESERVOIRS_NOT_FOUND,
-                        reservoirsAddDTO.getName());
-            }
+        if (country.isEmpty()) {
+            System.out.printf(COUNTRY_NOT_FOUND, reservoirsAddDTO.getCountry());
+            return false;
         }
-        System.out.printf(COUNTRY_NOT_FOUND, reservoirsAddDTO.getCountry());
-        return false;
+
+        Optional<User> findUser = userRepository.findByUsername(userDetails.getUsername());
+
+        if (findUser.isEmpty()) {
+            System.out.printf(USER_WHO_ADD_RESERVOIRS_NOT_FOUND, reservoirsAddDTO.getName());
+            return false;
+        }
+
+        MultipartFile pictureFile = reservoirsAddDTO.getImage();
+
+        if (pictureFile == null || pictureFile.isEmpty()) {
+            System.out.println("EMPTY FILE");
+            return false;
+        }
+
+        Reservoir addNewReservoir = modelMapper.map(reservoirsAddDTO, Reservoir.class);
+
+        String reservoirName = reservoirsAddDTO.getName().toLowerCase().trim();
+
+        String engName = convertorBgToEn
+                .convertCyrillicToLatin(reservoirName)
+                .toLowerCase()
+                .trim()
+                .replaceAll("\\s+", "-");
+
+        String originalFileName = pictureFile.getOriginalFilename();
+
+        String extension = "";
+
+        if (originalFileName != null && originalFileName.contains(".")) {
+            extension = originalFileName.substring(originalFileName.lastIndexOf("."));
+        }
+
+        String pictureName = engName + extension;
+
+        String folderPath = IMAGE_PATH + RESERVOIRS_FOLDER + engName + "/";
+
+        String imagePathForDb = folderPath.substring(1);
+
+        try {
+            File file = new File(folderPath + pictureName);
+
+            file.getParentFile().mkdirs();
+            file.createNewFile();
+
+            OutputStream outputStream = new FileOutputStream(file);
+            outputStream.write(pictureFile.getBytes());
+            outputStream.close();
+
+            List<Fish> fish = getFish(reservoirsAddDTO);
+
+            addNewReservoir.setCountry(country.get());
+            addNewReservoir.setUser(findUser.get());
+            addNewReservoir.setFish(fish);
+            addNewReservoir.setUrlName(engName);
+
+            // Пример:
+            // /imagesApp/reservoirs/kastel/kastel.jpg
+            addNewReservoir.setMainUrlFromDisk(imagePathForDb + pictureName);
+
+            reservoirRepository.save(addNewReservoir);
+
+            System.out.printf(
+                    SUCCESSFUL_ADD_RESERVOIR,
+                    reservoirsAddDTO.getName(),
+                    reservoirsAddDTO.getCountry()
+            );
+
+            return true;
+
+        } catch (IOException e) {
+            System.out.println("Грешка при запис на снимката: " + e.getMessage());
+            return false;
+        }
     }
+
 
     private List<Fish> getFish(ReservoirsAddDTO reservoirsAddDTO) {
         List<Fish> fish = new ArrayList<>();
@@ -146,7 +254,7 @@ public class ReservoirsServiceImpl implements ReservoirsService {
         Page<ReservoirAllDTO> reservoirByType = allByReservoirType
                 .map(reservoir -> {
                     ReservoirAllDTO map = modelMapper.map(reservoir, ReservoirAllDTO.class);
-                    if (reservoir.isLoadFromDisk()){
+                    if (reservoir.isLoadFromDisk()) {
                         map.setUrlImage(reservoir.getMainUrlFromDisk());
                     }
                     return map;
@@ -202,7 +310,7 @@ public class ReservoirsServiceImpl implements ReservoirsService {
         List<FishNameDTO> fihsNameList = new ArrayList<>();
 
         if (findReservoir.isPresent()) {
-            if(findReservoir.get().isLoadFromDisk()){
+            if (findReservoir.get().isLoadFromDisk()) {
                 reservoirsDetailsDTO.setUrlImage(findReservoir.get().getMainUrlFromDisk());
             }
             Reservoir reservoirCount = findReservoir.get();
