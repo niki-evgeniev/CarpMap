@@ -30,12 +30,16 @@ public class SitemapScheduler {
         this.fishListRepository = fishListRepository;
     }
 
-//    @Scheduled(cron = "0 */1 * * * *")
+    //    @Scheduled(cron = "0 */1 * * * *")
     @Scheduled(cron = "0 0 */4 * * *")
 //    @Scheduled(cron = "0 0 0 1 * ?")
     public void createSitemap() throws MalformedURLException, ParseException {
 
         createFolderForSitemap();
+
+//        get all reservoir
+//        sort by date to get date for link -> https://carpmap.bg/reservoirs/reservoirsByType/reservoirs
+//        and to change lastMod
 
         WebSitemapGenerator webSitemapGenerator = WebSitemapGenerator.
                 builder("https://carpmap.bg/", new File("./sitemap")).build();
@@ -79,7 +83,6 @@ public class SitemapScheduler {
                 .priority(1.0)
                 .build();
         webSitemapGenerator.addUrl(webSitemapUrlBlog);
-
 
         WebSitemapUrl webSitemapUrlAbout = new WebSitemapUrl
                 .Options("https://carpmap.bg/about")
@@ -131,6 +134,23 @@ public class SitemapScheduler {
                     .build();
             webSitemapGenerator.addUrl(webSitemapUrlReservoir);
         }
+        //        regulations
+        WebSitemapUrl webSitemapUrlBan2026 = new WebSitemapUrl
+                .Options("https://carpmap.bg/fishing/zabrana-za-ribolov-2026")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.DAILY)
+                .priority(1.0)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlBan2026);
+
+        WebSitemapUrl webSitemapUrlNightFishing2026 = new WebSitemapUrl
+                .Options("https://carpmap.bg/fishing/noshten-ribolov-2026")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.DAILY)
+                .priority(1.0)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlNightFishing2026);
+        //regulations END
 
         List<FishList> allFishList = fishListRepository.findAll();
         for (FishList fishList : allFishList) {
