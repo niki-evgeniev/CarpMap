@@ -6,70 +6,172 @@
     <th:block th:replace="~{fragments/head}"></th:block>
     <title>Edit Gallery - Carpmap.bg</title>
 </head>
+<style>
+    .upload-preview-card {
+        width: 100%;
+        height: 160px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #ddd;
+        background: #f8f9fa;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .upload-preview-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+</style>
 
 <body>
 <th:block th:replace="~{fragments/topbar}"></th:block>
 <th:block th:replace="~{fragments/navbar}"></th:block>
+
 <div class="addRes">
+    <section class="my-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <form th:action="@{/reservoirs/gallery/upload-pictures/{id}(id = ${idRes})}"
+                          th:method="POST"
+                          enctype="multipart/form-data">
+                        <p
+                        th:text="'Максималния брой на снимките е 12. Качени до сега ' + *{numberPictures} +
+                            '. Oстават ' +  *{remain}">  </p>
+
+                        <div class="mb-3">
+                            <label for="pictures" class="form-label">
+                                Избери до 4 снимки
+                            </label>
+
+                            <input type="file"
+                                   id="pictures"
+                                   name="pictures"
+                                   class="form-control"
+                                   accept="image/*"
+                                   multiple>
+                        </div>
+                        <p th:if="${fileNotFound}" class="errors alert alert-danger">
+                            File not selected
+                        </p>
+                        <div id="previewContainer" class="row g-3 mt-3"></div>
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary mt-4 ">
+                                Качи снимките
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
     <section class="section">
-        <div class="row justify-content-center">
-            <div class="col-lg-6">
-                <form th:method="POST"
-                      th:action="@{/reservoirs/gallery/edit/{id}(id = ${idRes})}"
-                      th:object="${editGalleryDTO}">
-                    <div class="card">
-                        <div class="card-body">
-                            <h2 class="card-title text-center">Edit Gallery</h2>
-                            <div class="row mb-3" th:each="imas, iterStat : ${reservoirEditGalleryDTO}">
-                                <label for="imageUrl"
-                                       class="col-sm-2 col-form-label">Change Main Image</label>
-                                <div class="col-sm-10" th:unless="iterStat == null">
-                                    <input th:field="*{imageUrl[__${iterStat.index}__].imageUrl}"
-                                           th:errorclass="bg-danger"
-                                           th:value="${imas.getImageUrl()}"
-                                           th:text="${imas.getImageUrl()}"
-                                           type="text"
-                                           name="imageUrl"
-                                           id="imageUrl"
-                                           class="form-control">
-                                    <input type="hidden"
-                                           th:field="*{imageUrl[__${iterStat.index}__].idPic}"
-                                           th:value="${imas.idPic}"
-                                           name="idPic"
-                                           id="idPic">
-                                    <div class="text-primary text-center"
-                                         th:if="${#fields.hasErrors('imageUrl')}"
-                                         th:errors="*{imageUrl[__${iterStat.index}__].imageUrl}">Please, enter your
-                                        name!
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <form th:method="POST"
+                          th:action="@{/reservoirs/gallery/edit/{id}(id = ${idRes})}"
+                          th:object="${editGalleryDTO}">
+                        <div class="card">
+                            <div class="card-body">
+                                <h2 class="card-title text-center">Edit Gallery</h2>
+                                <div class="row mb-3" th:each="imas, iterStat : ${reservoirEditGalleryDTO}">
+                                    <label for="imageUrl"
+                                           class="col-sm-2 col-form-label">Change Main Image</label>
+                                    <div class="col-sm-10" th:unless="iterStat == null">
+                                        <input th:field="*{imageUrl[__${iterStat.index}__].imageUrl}"
+                                               th:errorclass="bg-danger"
+                                               th:value="${imas.getImageUrl()}"
+                                               th:text="${imas.getImageUrl()}"
+                                               type="text"
+                                               name="imageUrl"
+                                               id="imageUrl"
+                                               class="form-control">
+                                        <input type="hidden"
+                                               th:field="*{imageUrl[__${iterStat.index}__].idPic}"
+                                               th:value="${imas.idPic}"
+                                               name="idPic"
+                                               id="idPic">
+                                        <div class="text-primary text-center"
+                                             th:if="${#fields.hasErrors('imageUrl')}"
+                                             th:errors="*{imageUrl[__${iterStat.index}__].imageUrl}">Please, enter your
+                                            name!
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-10 " th:unless="iterStat == null"
+                                         style="max-width: 50%;">
+                                        <th:block th:text="${imas.idPic}"></th:block>
+                                        <br>
+                                        <th:block th:text="${idRes}"></th:block>
+                                        <br>
+                                        <img th:src="${imas.getImageUrl()}" class="img-fluid rounded" alt="Image">
                                     </div>
                                 </div>
-                                <div class="col-sm-10 " th:unless="iterStat == null"
-                                     style="max-width: 50%;">
-                                    <th:block th:text="${imas.idPic}"></th:block>
-                                    <br>
-                                    <th:block th:text="${idRes}"></th:block>
-                                    <br>
-                                    <img th:src="${imas.getImageUrl()}" class="img-fluid rounded" alt="Image">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label class="col-sm-2 col-form-label">Submit Button</label>
-                                <div class="col-sm-10">
-                                    <button type="submit" class="btn btn-primary">Save Images</button>
+                                <div class="row mb-3">
+                                    <label class="col-sm-2 col-form-label">Submit Button</label>
+                                    <div class="col-sm-10">
+                                        <button type="submit" class="btn btn-primary">Save Images</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
         </div>
     </section>
 </div>
+
 <footer>
     <th:block th:replace="~{fragments/footer}"></th:block>
 </footer>
 
 <th:block th:replace="~{fragments/js}"></th:block>
-<a href="#" class="btn btn-primary btn-primary-outline-0 btn-md-square back-to-top"><i class="fa fa-arrow-up"></i></a>
+<script>
+    const input = document.getElementById('pictures');
+    const previewContainer = document.getElementById('previewContainer');
+
+    input.addEventListener('change', function () {
+        previewContainer.innerHTML = '';
+
+        const files = Array.from(this.files);
+
+        if (files.length > 4) {
+            alert('Можеш да качиш максимум 4 снимки.');
+            this.value = '';
+            return;
+        }
+
+        files.forEach(file => {
+            if (!file.type.startsWith('image/')) {
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-3';
+
+                col.innerHTML = `
+                    <div class="upload-preview-card">
+                        <img src="${e.target.result}" class="upload-preview-img" alt="Preview">
+                    </div>
+                `;
+
+                previewContainer.appendChild(col);
+            };
+
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+<a href="#" class="btn btn-primary btn-primary-outline-0 btn-md-square back-to-top"><i
+        class="fa fa-arrow-up"></i></a>
+
 </body>
 </html>
