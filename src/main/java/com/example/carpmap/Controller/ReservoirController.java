@@ -4,6 +4,7 @@ import com.example.carpmap.Models.DTO.Reservoirs.*;
 import com.example.carpmap.Models.Enums.RoleType;
 import com.example.carpmap.Service.CountryService;
 import com.example.carpmap.Service.FishService;
+import com.example.carpmap.Service.PictureService;
 import com.example.carpmap.Service.ReservoirsService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
@@ -24,12 +26,14 @@ public class ReservoirController {
     private final ReservoirsService reservoirsService;
     private final FishService fishService;
     private final CountryService countryService;
+    private final PictureService pictureService;
 
     public ReservoirController(ReservoirsService reservoirsService, FishService fishService,
-                               CountryService countryService) {
+                               CountryService countryService, PictureService pictureService) {
         this.reservoirsService = reservoirsService;
         this.fishService = fishService;
         this.countryService = countryService;
+        this.pictureService = pictureService;
     }
 
     @Transactional
@@ -106,6 +110,19 @@ public class ReservoirController {
         }
         ModelAndView modelAndView = new ModelAndView("reservoirEditGallery");
         return modelAndView;
+    }
+
+    @PostMapping("gallery/upload-pictures/{id}")
+    public ModelAndView uploadPicture(@PathVariable("id") Long id,
+                                      @RequestParam("pictures") List<MultipartFile> pictures,
+                                      @AuthenticationPrincipal UserDetails userDetails) {
+        boolean hasRoleAdmin = checkForAdminRole(userDetails);
+        if (hasRoleAdmin) {
+            String msg = pictureService.uploadImages(id, pictures);
+        }
+
+        System.out.println();
+        return new ModelAndView("redirect:/reservoirs/reservoirsByType/reservoirs");
     }
 
     @PostMapping("gallery/edit/{id}")

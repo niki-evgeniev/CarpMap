@@ -75,8 +75,8 @@ logging:
 #    org.apache.tomcat.util.net: DEBUG
 #    org.apache.tomcat.util.http: DEBUG
 #    org.springframework.web.multipart: DEBUG
-    org.apache.catalina: DEBUG
-    org.apache.catalina.core.ApplicationFilterChain: DEBUG
+#    org.apache.catalina: DEBUG
+#    org.apache.catalina.core.ApplicationFilterChain: DEBUG
 server:
   tomcat:
     max-http-form-post-size: 25MB

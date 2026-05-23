@@ -9,7 +9,9 @@ import com.example.carpmap.Repository.ReservoirRepository;
 import com.example.carpmap.Service.PictureService;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +25,8 @@ public class PictureServiceImpl implements PictureService {
     private final PictureRepository pictureRepository;
     private final ModelMapper modelMapper;
     private final ReservoirRepository reservoirRepository;
+    private static final String IMAGE_PATH = "./imagesApp/";
+    private static final String RESERVOIRS_FOLDER = "reservoirs/";
 
     public PictureServiceImpl(PictureRepository pictureRepository, ModelMapper modelMapper, ReservoirRepository reservoirRepository) {
         this.pictureRepository = pictureRepository;
@@ -105,6 +109,77 @@ public class PictureServiceImpl implements PictureService {
 
         System.out.println("Method name: getAllReservoirPictureByName");
         return null;
+    }
+
+    @Override
+    public String uploadImages(Long id, List<MultipartFile> pictures) {
+        Optional<Reservoir> findReservoir = reservoirRepository.findById(id);
+
+        if (findReservoir.isEmpty()) {
+            return "reservoir not exist";
+        }
+
+        if (pictures == null || pictures.isEmpty()) {
+            return "no pictures selected";
+        }
+
+        if (pictures.size() > 4) {
+            return "maximum 4 pictures allowed";
+        }
+
+        Reservoir reservoir = findReservoir.get();
+
+        // По-добре използвай urlName, не name
+        // Пример: kastel, borec, iskar
+        String folderName = reservoir.getUrlName();
+
+        String folderPath = IMAGE_PATH + RESERVOIRS_FOLDER + folderName + "/";
+
+        // Това е пътят, който ще пазиш в базата
+        // Пример: /imagesApp/reservoirs/kastel/
+        String imagePathForDb = folderPath.substring(1);
+
+        int counter = 1;
+
+        try {
+            for (MultipartFile picture : pictures) {
+
+                if (picture.isEmpty()) {
+                    continue;
+                }
+                String originalFileName = picture.getOriginalFilename();
+
+                if (originalFileName == null || !originalFileName.contains(".")) {
+                    continue;
+                }
+
+                String extension = originalFileName.substring(originalFileName.lastIndexOf("."));
+                String pictureName = folderName + "-gallery-"+ System.currentTimeMillis() + "-"  + counter + extension;
+                File file = new File(folderPath + pictureName);
+
+                file.getParentFile().mkdirs();
+                file.createNewFile();
+
+                OutputStream outputStream = new FileOutputStream(file);
+                outputStream.write(picture.getBytes());
+                outputStream.close();
+
+                String fullImagePathForDb = imagePathForDb + pictureName;
+
+                Picture reservoirPicture = new Picture();
+                reservoirPicture.setImageDiskUrl(fullImagePathForDb);
+                reservoirPicture.setReservoir(reservoir);
+
+                pictureRepository.save(reservoirPicture);
+
+                counter++;
+            }
+            return "pictures uploaded successfully";
+
+        } catch (IOException e) {
+            System.out.println("Грешка при запис на снимките: " + e.getMessage());
+            return "error upload pictures";
+        }
     }
 
     private ReservoirPicturesDTO reservoirPicturesDTO(Picture picture) {

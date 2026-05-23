@@ -50,7 +50,6 @@ public class ReservoirsServiceImpl implements ReservoirsService {
     private final FishRepository fishRepository;
     private final PictureService pictureService;
     private final ConvertorBgToEn convertorBgToEn;
-//    private final static String IMAGE_PATH = "./imagesApp/reservoirs/";
     private static final String IMAGE_PATH = "./imagesApp/";
     private static final String RESERVOIRS_FOLDER = "reservoirs/";
 
