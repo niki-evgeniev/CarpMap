@@ -15,6 +15,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.UnsupportedEncodingException;
 import java.util.List;
@@ -101,10 +102,14 @@ public class ReservoirController {
 
         boolean hasRoleAdmin = checkForAdminRole(userDetails);
         if (hasRoleAdmin) {
-            List<ReservoirEditGalleryDTO> ReservoirEditGalleryDTO = reservoirsService.getAllGalleryImage(id);
+            List<ReservoirEditGalleryDTO> reservoirEditGalleryDTO = reservoirsService.getAllGalleryImage(id);
+            int numberPictures = reservoirEditGalleryDTO.size();
+            int remain = 12 - numberPictures;
             ModelAndView modelAndView = new ModelAndView("reservoirEditGallery");
             modelAndView.addObject("idRes", id);
-            modelAndView.addObject("reservoirEditGalleryDTO", ReservoirEditGalleryDTO);
+            modelAndView.addObject("numberPictures", numberPictures);
+            modelAndView.addObject("remain", remain);
+            modelAndView.addObject("reservoirEditGalleryDTO", reservoirEditGalleryDTO);
 
             return modelAndView;
         }
@@ -115,10 +120,16 @@ public class ReservoirController {
     @PostMapping("gallery/upload-pictures/{id}")
     public ModelAndView uploadPicture(@PathVariable("id") Long id,
                                       @RequestParam("pictures") List<MultipartFile> pictures,
-                                      @AuthenticationPrincipal UserDetails userDetails) {
+                                      @AuthenticationPrincipal UserDetails userDetails, RedirectAttributes redirectAttributes) {
         boolean hasRoleAdmin = checkForAdminRole(userDetails);
+        if (pictures == null || pictures.isEmpty() || pictures.stream().allMatch(MultipartFile::isEmpty)){
+
+            redirectAttributes.addFlashAttribute("fileNotFound", true);
+            return new ModelAndView("redirect:/reservoirs/edit-gallery/" + id);
+        }
         if (hasRoleAdmin) {
             String msg = pictureService.uploadImages(id, pictures);
+            System.out.println(msg);
         }
 
         System.out.println();
