@@ -6,7 +6,7 @@ public class EditGalleryDTO {
 
     Long id;
 
-    List<ReservoirPostGalleryDTO> imageUrl;
+    List<ReservoirPostGalleryDTO> imageDiskUrl;
 
     public EditGalleryDTO() {
     }
@@ -19,11 +19,11 @@ public class EditGalleryDTO {
         this.id = id;
     }
 
-    public List<ReservoirPostGalleryDTO> getImageUrl() {
-        return imageUrl;
+    public List<ReservoirPostGalleryDTO> getImageDiskUrl() {
+        return imageDiskUrl;
     }
 
-    public void setImageUrl(List<ReservoirPostGalleryDTO> imageUrl) {
-        this.imageUrl = imageUrl;
+    public void setImageDiskUrl(List<ReservoirPostGalleryDTO> imageDiskUrl) {
+        this.imageDiskUrl = imageDiskUrl;
     }
 }
