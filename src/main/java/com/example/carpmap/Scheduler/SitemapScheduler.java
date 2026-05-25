@@ -2,6 +2,7 @@ package com.example.carpmap.Scheduler;
 
 import com.example.carpmap.Models.Entity.FishList;
 import com.example.carpmap.Models.Entity.Reservoir;
+import com.example.carpmap.Models.Enums.ReservoirType;
 import com.example.carpmap.Repository.FishListRepository;
 import com.example.carpmap.Repository.ReservoirRepository;
 import com.redfin.sitemapgenerator.ChangeFreq;
@@ -16,6 +17,7 @@ import java.io.File;
 import java.net.MalformedURLException;
 import java.text.ParseException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -30,16 +32,12 @@ public class SitemapScheduler {
         this.fishListRepository = fishListRepository;
     }
 
-    //    @Scheduled(cron = "0 */1 * * * *")
-    @Scheduled(cron = "0 0 */4 * * *")
+//            @Scheduled(cron = "0 */1 * * * *")
+    @Scheduled(cron = "0 0 */1 * * *")
 //    @Scheduled(cron = "0 0 0 1 * ?")
     public void createSitemap() throws MalformedURLException, ParseException {
 
         createFolderForSitemap();
-
-//        get all reservoir
-//        sort by date to get date for link -> https://carpmap.bg/reservoirs/reservoirsByType/reservoirs
-//        and to change lastMod
 
         WebSitemapGenerator webSitemapGenerator = WebSitemapGenerator.
                 builder("https://carpmap.bg/", new File("./sitemap")).build();
@@ -52,33 +50,17 @@ public class SitemapScheduler {
                 .priority(1.0)
                 .build();
         webSitemapGenerator.addUrl(webSitemapUrlCarpMap);
-
         WebSitemapUrl webSitemapUrlAnnounced = new WebSitemapUrl
                 .Options("https://carpmap.bg/announced")
-                .lastMod(day)
+                .lastMod(LocalDate.of(2026, 5, 25).toString())
                 .changeFreq(ChangeFreq.DAILY)
                 .priority(1.0)
                 .build();
         webSitemapGenerator.addUrl(webSitemapUrlAnnounced);
 
-        WebSitemapUrl webSitemapUrlReservoirs = new WebSitemapUrl
-                .Options("https://carpmap.bg/reservoirs/reservoirsByType/reservoirs")
-                .lastMod(day)
-                .changeFreq(ChangeFreq.DAILY)
-                .priority(1.0)
-                .build();
-        webSitemapGenerator.addUrl(webSitemapUrlReservoirs);
-        WebSitemapUrl webSitemapUrlInformation = new WebSitemapUrl
-                .Options("https://carpmap.bg/info")
-                .lastMod(day)
-                .changeFreq(ChangeFreq.DAILY)
-                .priority(1.0)
-                .build();
-        webSitemapGenerator.addUrl(webSitemapUrlInformation);
-
         WebSitemapUrl webSitemapUrlBlog = new WebSitemapUrl
                 .Options("https://carpmap.bg/blog")
-                .lastMod(day)
+                .lastMod(LocalDate.of(2026, 5, 25).toString())
                 .changeFreq(ChangeFreq.DAILY)
                 .priority(1.0)
                 .build();
@@ -86,7 +68,7 @@ public class SitemapScheduler {
 
         WebSitemapUrl webSitemapUrlAbout = new WebSitemapUrl
                 .Options("https://carpmap.bg/about")
-                .lastMod(day)
+                .lastMod(LocalDate.of(2026, 5, 25).toString())
                 .changeFreq(ChangeFreq.DAILY)
                 .priority(1.0)
                 .build();
@@ -94,11 +76,18 @@ public class SitemapScheduler {
 
         WebSitemapUrl webSitemapUrlContact = new WebSitemapUrl
                 .Options("https://carpmap.bg/contact")
-                .lastMod(day)
+                .lastMod(LocalDate.of(2026, 5, 25).toString())
                 .changeFreq(ChangeFreq.DAILY)
                 .priority(1.0)
                 .build();
         webSitemapGenerator.addUrl(webSitemapUrlContact);
+        WebSitemapUrl webSitemapUrlReservoirs = new WebSitemapUrl
+                .Options("https://carpmap.bg/reservoirs/reservoirsByType/reservoirs")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.DAILY)
+                .priority(1.0)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlReservoirs);
 
         WebSitemapUrl webSitemapUrlCountVisitors = new WebSitemapUrl
                 .Options("https://carpmap.bg/reservoirs/reservoirsByType/countVisitors")
@@ -126,20 +115,44 @@ public class SitemapScheduler {
 
         List<Reservoir> all = reservoirRepository.findAll();
         for (Reservoir reservoir : all) {
-            WebSitemapUrl webSitemapUrlReservoir = new WebSitemapUrl
-                    .Options("https://carpmap.bg/reservoirs/" + reservoir.getUrlName())
-                    .lastMod(day)
-                    .changeFreq(ChangeFreq.DAILY)
-                    .priority(1.0)
-                    .build();
+            WebSitemapUrl webSitemapUrlReservoir;
+            if (reservoir.getReservoirType().equals(ReservoirType.ЧАСТЕН)) {
+                String date = String.valueOf(reservoir.getModifiedDate());
+                if (reservoir.getModifiedDate() == null) {
+                    date = String.valueOf(reservoir.getCreateDate());
+                }
+                webSitemapUrlReservoir = new WebSitemapUrl
+                        .Options("https://carpmap.bg/reservoirs/" + reservoir.getUrlName())
+                        .lastMod(date)
+                        .changeFreq(ChangeFreq.DAILY)
+                        .priority(1.0)
+                        .build();
+            } else {
+                webSitemapUrlReservoir = new WebSitemapUrl
+                        .Options("https://carpmap.bg/reservoirs/" + reservoir.getUrlName())
+                        .lastMod(day)
+                        .changeFreq(ChangeFreq.DAILY)
+                        .priority(1.0)
+                        .build();
+            }
             webSitemapGenerator.addUrl(webSitemapUrlReservoir);
         }
+
+        WebSitemapUrl webSitemapUrlInformation = new WebSitemapUrl
+                .Options("https://carpmap.bg/info")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.DAILY)
+                .priority(1.0)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlInformation);
         //        regulations
+        LocalDate time =
+                LocalDate.parse(day = LocalDate.of(2026, 5, 1).toString());
         WebSitemapUrl webSitemapUrlBan2026 = new WebSitemapUrl
                 .Options("https://carpmap.bg/fishing/zabrana-za-ribolov-2026")
                 .lastMod(day)
                 .changeFreq(ChangeFreq.DAILY)
-                .priority(1.0)
+                .priority(0.9)
                 .build();
         webSitemapGenerator.addUrl(webSitemapUrlBan2026);
 
@@ -147,16 +160,18 @@ public class SitemapScheduler {
                 .Options("https://carpmap.bg/fishing/noshten-ribolov-2026")
                 .lastMod(day)
                 .changeFreq(ChangeFreq.DAILY)
-                .priority(1.0)
+                .priority(0.9)
                 .build();
         webSitemapGenerator.addUrl(webSitemapUrlNightFishing2026);
         //regulations END
 
         List<FishList> allFishList = fishListRepository.findAll();
         for (FishList fishList : allFishList) {
+            LocalDateTime addedOnDate = fishList.getAddedOnDate();
+            String addedDate = addedOnDate.toString();
             WebSitemapUrl webSitemapUrlFishList = new WebSitemapUrl
                     .Options("https://carpmap.bg/fish-list-type/" + fishList.getUrlName())
-                    .lastMod(day)
+                    .lastMod(addedDate)
                     .changeFreq(ChangeFreq.DAILY)
                     .priority(1.0)
                     .build();
