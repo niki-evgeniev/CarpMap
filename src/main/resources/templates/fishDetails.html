@@ -3,12 +3,12 @@
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security" xmlns="http://www.w3.org/1999/html">
 <head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title th:text="'Информация за рибата ' + ${fishDetailsDTO.name} + ' - Carpmap.bg'">Детайли- Carpmap.bg</title>
     <link href="/css/style3.css" rel="stylesheet">
     <link rel="canonical"
           th:href="@{https://carpmap.bg/fish-list-type/{urlName}(urlName = *{fishDetailsDTO.urlName})}"/>
-    <meta charset="UTF-8">
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta name="keywords" content="website"
           th:content="'риба, информация за риба, срещани риби в българия, видове риби, ' + ${fishDetailsDTO.name}">
     <meta name="title" th:content="'Всичко за рибата ' + ${fishDetailsDTO.name}">

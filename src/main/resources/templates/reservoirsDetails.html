@@ -3,10 +3,10 @@
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <title th:text="'Язовир ' + ${details.name} + ' - Carpmap.bg'">Детайли - Carpmap.bg</title>
-    <link rel="canonical" th:href="@{https://carpmap.bg/reservoirs/{id}(id = *{details.urlName})}"/>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title th:text="'Язовир ' + ${details.name} + ' - Carpmap.bg'">Детайли - Carpmap.bg</title>
+    <link rel="canonical" th:href="@{https://carpmap.bg/reservoirs/{id}(id = *{details.urlName})}"/>
     <meta name="keywords" content="website"
           th:content="'язовир, информация за язовир, обем, графика на състоянието на водата, наличен обем ,места за риболов в българия, водоеми, '
           +  ${details.name}">

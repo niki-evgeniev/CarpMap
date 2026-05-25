@@ -2,7 +2,9 @@
     <div id="carouselId" class="carousel slide" data-bs-ride="carousel">
         <div class="carousel-inner" role="listbox">
             <div class="carousel-item active">
-                <video autoplay loop muted playsinline class="video-bg">
+                <video autoplay loop muted playsinline
+                       class="video-bg"
+                       preload="metadata">
                     <source th:src="*{videoPath}" type="video/mp4">
                     Вашият браузър не поддържа видео.
                 </video>
