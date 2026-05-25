@@ -29,7 +29,6 @@ public class FishList extends BaseEntity {
     @Column(name = "added_on_date", nullable = false)
     private LocalDateTime addedOnDate;
 
-
     @ManyToOne
     private User user;
 

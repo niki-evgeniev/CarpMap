@@ -6,7 +6,7 @@ public class ReservoirEditGalleryDTO {
 
     private Long idPic;
 
-    private String url;
+    private String imageDiskUrl;
 
     public ReservoirEditGalleryDTO() {
     }
@@ -27,19 +27,14 @@ public class ReservoirEditGalleryDTO {
         this.idPic = idPic;
     }
 
-    public String getUrl() {
-        return url;
+    public String getImageDiskUrl() {
+        return imageDiskUrl;
     }
 
-    public void setUrl(String url) {
-        this.url = url;
+    public void setImageDiskUrl(String imageDiskUrl) {
+        this.imageDiskUrl = imageDiskUrl;
     }
 
-    public String getImageUrl() {
-        return url;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.url = imageUrl;
-    }
 }
+
+

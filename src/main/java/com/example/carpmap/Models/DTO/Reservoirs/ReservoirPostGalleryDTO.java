@@ -6,7 +6,7 @@ public class ReservoirPostGalleryDTO {
 
     private Long idPic;
 
-    private String imageUrl;
+    private String imageDiskUrl;
 
     public ReservoirPostGalleryDTO() {
     }
@@ -27,11 +27,11 @@ public class ReservoirPostGalleryDTO {
         this.idPic = idPic;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
+    public String getImageDiskUrl() {
+        return imageDiskUrl;
     }
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
+    public void setImageDiskUrl(String imageDiskUrl) {
+        this.imageDiskUrl = imageDiskUrl;
     }
 }

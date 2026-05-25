@@ -20,4 +20,6 @@ public interface PictureService {
     List<ReservoirPicturesDTO> getAllReservoirPictureByName(String name);
 
     String uploadImages(Long id, List<MultipartFile> pictures);
+
+    String deleteImage(Long id, Long idRes);
 }

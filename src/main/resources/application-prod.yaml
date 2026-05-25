@@ -6,7 +6,7 @@ spring:
     password: 12345
   servlet:
     multipart:
-      max-file-size: 1MB
+      max-file-size: 5MB
       max-request-size: 25MB
   mvc:
     hiddenmethod:
@@ -40,6 +40,11 @@ logging:
     org.springframework.security: INFO
 #    org.apache.coyote.http11.Http11Processor: DEBUG
 #    org.apache.tomcat.util.net: DEBUG
+server:
+  tomcat:
+    max-http-form-post-size: 25MB
+    max-swallow-size: 25MB
+    max-part-count: 500
 mailjet:
   api-key: ${MAILJET_API_KEY}
   secret-key: ${MAILJET_SECRET_KEY}

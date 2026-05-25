@@ -12,13 +12,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static com.example.carpmap.Cammon.SuccessfulMessages.SUCCESSFUL_ADD_IMAGE_TO_RESERVOIR;
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 @Service
 public class PictureServiceImpl implements PictureService {
@@ -27,6 +28,7 @@ public class PictureServiceImpl implements PictureService {
     private final ReservoirRepository reservoirRepository;
     private static final String IMAGE_PATH = "./imagesApp/";
     private static final String RESERVOIRS_FOLDER = "reservoirs/";
+    private static final String IMAGE_DELETE_PATH = "./imagesApp/reservoirs/";
 
     public PictureServiceImpl(PictureRepository pictureRepository, ModelMapper modelMapper, ReservoirRepository reservoirRepository) {
         this.pictureRepository = pictureRepository;
@@ -71,8 +73,8 @@ public class PictureServiceImpl implements PictureService {
         List<ReservoirEditGalleryDTO> galleryDTOS = allByReservoirId.stream().map(
                 res -> {
                     ReservoirEditGalleryDTO galleryDTO = new ReservoirEditGalleryDTO();
-                    galleryDTO.setId(reservoirId);
-                    galleryDTO.setImageUrl(res.getImageURL());
+                    galleryDTO.setId(res.getId());
+                    galleryDTO.setImageDiskUrl(res.getImageDiskUrl());
                     galleryDTO.setIdPic(res.getId());
                     return galleryDTO;
                 }).toList();
@@ -126,19 +128,11 @@ public class PictureServiceImpl implements PictureService {
         if (pictures.size() > 4) {
             return "maximum 4 pictures allowed";
         }
-
         Reservoir reservoir = findReservoir.get();
-
-        // По-добре използвай urlName, не name
-        // Пример: kastel, borec, iskar
         String folderName = reservoir.getUrlName();
-
         String folderPath = IMAGE_PATH + RESERVOIRS_FOLDER + folderName + "/";
 
-        // Това е пътят, който ще пазиш в базата
-        // Пример: /imagesApp/reservoirs/kastel/
         String imagePathForDb = folderPath.substring(1);
-
         int counter = 1;
 
         try {
@@ -154,7 +148,7 @@ public class PictureServiceImpl implements PictureService {
                 }
 
                 String extension = originalFileName.substring(originalFileName.lastIndexOf("."));
-                String pictureName = folderName + "-gallery-"+ System.currentTimeMillis() + "-"  + counter + extension;
+                String pictureName = folderName + "-gallery-" + System.currentTimeMillis() + "-" + counter + extension;
                 File file = new File(folderPath + pictureName);
 
                 file.getParentFile().mkdirs();
@@ -179,6 +173,42 @@ public class PictureServiceImpl implements PictureService {
         } catch (IOException e) {
             System.out.println("Грешка при запис на снимките: " + e.getMessage());
             return "error upload pictures";
+        }
+    }
+
+    @Override
+    public String deleteImage(Long id, Long idRes) {
+        Optional<Picture> findPicture = pictureRepository.findById(id);
+        Optional<Reservoir> findReservoir = reservoirRepository.findById(idRes);
+        if (findPicture.isPresent() && findReservoir.isPresent()) {
+            String imagePath = findPicture.get().getImageDiskUrl();
+            deleteImageFromDisk(imagePath);
+            pictureRepository.delete(findPicture.get());
+            System.out.println("Successful DELETE image from reservoir " + findReservoir.get().getUrlName());
+            return "Delete successful";
+        }
+        System.out.println();
+        return "";
+    }
+
+    private void deleteImageFromDisk(String imagePath) {
+        if(imagePath == null|| imagePath.isBlank()){
+            return;
+        }
+
+        try {
+            String relativePath = imagePath;
+
+            if (relativePath.startsWith("/imagesApp/reservoirs/")) {
+                relativePath = relativePath.replaceFirst("/imagesApp/reservoirs/", "");
+            }
+
+            Path filePath = Paths.get(IMAGE_DELETE_PATH, relativePath).normalize();
+
+            Files.deleteIfExists(filePath);
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error deleting image from disk: " + imagePath, e);
         }
     }
 

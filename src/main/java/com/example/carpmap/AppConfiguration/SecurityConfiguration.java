@@ -66,7 +66,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/profile/profiles")
                         .hasAnyRole(RoleType.ADMIN.name())
                         .requestMatchers("/reservoirs/gallery/{id}","/reservoirs/gallery/upload-pictures/{id}",
-                                "/sendMail")
+                                "/reservoirs/gallery/delete/{id}", "/sendMail")
                         .hasAnyRole(RoleType.ADMIN.name())
                         .requestMatchers("/admin/ip/all", "/admin/ip/findByUser", "/admin/ip/lastDay",
                                 "/admin/ip/thirtyDaysAgo", "/admin/ip/newForToday", "/admin/profiles",

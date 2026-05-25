@@ -1,12 +1,15 @@
 package com.example.carpmap.Controller;
 
 import com.example.carpmap.Models.DTO.Reservoirs.*;
+import com.example.carpmap.Models.Entity.Reservoir;
 import com.example.carpmap.Models.Enums.RoleType;
+import com.example.carpmap.Repository.ReservoirRepository;
 import com.example.carpmap.Service.CountryService;
 import com.example.carpmap.Service.FishService;
 import com.example.carpmap.Service.PictureService;
 import com.example.carpmap.Service.ReservoirsService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -19,6 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.UnsupportedEncodingException;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/reservoirs/")
@@ -28,13 +32,16 @@ public class ReservoirController {
     private final FishService fishService;
     private final CountryService countryService;
     private final PictureService pictureService;
+    private final ReservoirRepository reservoirRepository;
 
     public ReservoirController(ReservoirsService reservoirsService, FishService fishService,
-                               CountryService countryService, PictureService pictureService) {
+                               CountryService countryService, PictureService pictureService,
+                               ReservoirRepository reservoirRepository) {
         this.reservoirsService = reservoirsService;
         this.fishService = fishService;
         this.countryService = countryService;
         this.pictureService = pictureService;
+        this.reservoirRepository = reservoirRepository;
     }
 
     @Transactional
@@ -123,17 +130,16 @@ public class ReservoirController {
                                       @AuthenticationPrincipal UserDetails userDetails, RedirectAttributes redirectAttributes) {
         boolean hasRoleAdmin = checkForAdminRole(userDetails);
         if (pictures == null || pictures.isEmpty() || pictures.stream().allMatch(MultipartFile::isEmpty)){
-
             redirectAttributes.addFlashAttribute("fileNotFound", true);
-            return new ModelAndView("redirect:/reservoirs/edit-gallery/" + id);
+            System.out.println("/reservoirs/gallery/" + id);
+            return new ModelAndView("redirect:/reservoirs/gallery/" + id);
         }
         if (hasRoleAdmin) {
             String msg = pictureService.uploadImages(id, pictures);
             System.out.println(msg);
         }
 
-        System.out.println();
-        return new ModelAndView("redirect:/reservoirs/reservoirsByType/reservoirs");
+        return new ModelAndView("redirect:/reservoirs/gallery/" + id);
     }
 
     @PostMapping("gallery/edit/{id}")
@@ -143,6 +149,18 @@ public class ReservoirController {
 
         ModelAndView modelAndView = new ModelAndView("redirect:/reservoirs/");
         return modelAndView;
+    }
+
+    @DeleteMapping("gallery/delete/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ModelAndView deleteImage (@PathVariable("id") Long id,
+                                     @RequestParam("idRes") Long idRes){
+
+        String msg  = pictureService.deleteImage(id, idRes);
+        if (msg.contains("Delete successful")){
+            return new ModelAndView("redirect:/reservoirs/gallery/" + idRes);
+        }
+        return new ModelAndView("errors/errorFindPage404");
     }
 
     @ModelAttribute
