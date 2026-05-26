@@ -2224,3 +2224,12 @@ body > main > div.container-fluid.packages.py-5 {
     opacity: 0.9;
 }
 /* reservoirEditGallery END */
+/*!!!!!!!! FIX BUG TEMPORARY !!!!!!!!*/
+/*!!!!!!!! FIX BUG TEMPORARY !!!!!!!!*/
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+/*!!!!!!!! FIX BUG TEMPORARY !!!!!!!!*/
+/*!!!!!!!! FIX BUG TEMPORARY !!!!!!!!*/
