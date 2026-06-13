@@ -35,45 +35,168 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
 
-        httpSecurity.authorizeHttpRequests(
-                authorizeRequest -> authorizeRequest
-                        .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                        .requestMatchers("/js/**", "/lib/**", "/css/**", "/images/**").permitAll()
-                        .requestMatchers("/home", "/about", "/blog", "/contact",
-                                "/fishing/noshten-ribolov-2026","/fishing/zabrana-za-ribolov-2026",
-                                "/fish-list-type/fishing-type", "/fish-list-type/**",
-                                "/announced", "/donate", "/cookiePolicy", "/subscribe/send",
-                                "/gallery", "/search", "/info").permitAll()
-                        .requestMatchers("/reservoirs/reservoirsByType/reservoirs",
-                                "/reservoirs/reservoirsByType/private_reservoir",
-                                "/reservoirs/reservoirsByType/free_reservoir",
-                                "/reservoirs/reservoirsByType/countVisitors",
-                                "/reservoirs/{type}",
-                                "/reservoirs/reservoirsByType/{type}",
-                                "/searchFishName", "/searchReservoir").permitAll()
-                        .requestMatchers("/robots.txt", "/sitemap.xml",
-                                "/videoApp/**", "/imagesApp/**").permitAll()
-                        .requestMatchers("/", "/error", "/error/**",
-                                "/users/login", "/users/login-error").permitAll()
-                        .requestMatchers("/fish/add/adding-fish")
-                        .hasAnyRole(RoleType.MODERATOR.name())
-                        .requestMatchers("/reservoirs/add/reservoirAdd",
-                                "/reservoirs/reservoirsEdit/{id}",
-                                "/reservoirs/delete/{id}",
-                                "/fish-list-type/delete/{urlName}",
-                                "/fish-list-type/add/adding-fish")
-                        .hasAnyRole(RoleType.MODERATOR.name())
-                        .requestMatchers("/profile/profiles")
-                        .hasAnyRole(RoleType.ADMIN.name())
-                        .requestMatchers("/reservoirs/gallery/{id}","/reservoirs/gallery/upload-pictures/{id}",
-                                "/reservoirs/gallery/delete/{id}", "/sendMail")
-                        .hasAnyRole(RoleType.ADMIN.name())
-                        .requestMatchers("/admin/ip/all", "/admin/ip/findByUser", "/admin/ip/lastDay",
-                                "/admin/ip/thirtyDaysAgo", "/admin/ip/newForToday", "/admin/profiles",
-                                "/admin/details/byId/{id}")
-                        .hasAnyRole(RoleType.MODERATOR.name())
-                        .anyRequest().authenticated()
-        ).headers(h -> h.cacheControl(c -> c.disable())
+//        httpSecurity.authorizeHttpRequests(
+//                authorizeRequest -> authorizeRequest
+//                        .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+//                        .requestMatchers("/js/**", "/lib/**", "/css/**", "/images/**").permitAll()
+//                        .requestMatchers("/home", "/about", "/blog", "/contact",
+//                                "/fishing/noshten-ribolov-2026","/fishing/zabrana-za-ribolov-2026",
+//                                "/fish-list-type/fishing-type", "/fish-list-type/**",
+//                                "/announced", "/donate", "/cookie-policy", "/privacy-policy"
+//                                ,"/site-map","/terms-and-conditions","/subscribe/send",
+//                                "/gallery", "/search", "/info").permitAll()
+//                        .requestMatchers("/reservoirs/reservoirsByType/reservoirs",
+//                                "/reservoirs/reservoirsByType/private_reservoir",
+//                                "/reservoirs/reservoirsByType/free_reservoir",
+//                                "/reservoirs/reservoirsByType/countVisitors",
+//                                "/reservoirs/{type}",
+//                                "/reservoirs/reservoirsByType/{type}",
+//                                "/searchFishName", "/searchReservoir").permitAll()
+//                        .requestMatchers("/robots.txt", "/sitemap.xml",
+//                                "/videoApp/**", "/imagesApp/**").permitAll()
+//                        .requestMatchers("/", "/error", "/error/**",
+//                                "/users/login", "/users/login-error").permitAll()
+//                        .requestMatchers("/fish/add/adding-fish")
+//                        .hasAnyRole(RoleType.MODERATOR.name())
+//                        .requestMatchers("/reservoirs/add/reservoirAdd",
+//                                "/reservoirs/reservoirsEdit/{id}",
+//                                "/reservoirs/delete/{id}",
+//                                "/fish-list-type/delete/{urlName}",
+//                                "/fish-list-type/add/adding-fish")
+//                        .hasAnyRole(RoleType.MODERATOR.name())
+//                        .requestMatchers("/profile/profiles")
+//                        .hasAnyRole(RoleType.ADMIN.name())
+//                        .requestMatchers("/reservoirs/gallery/{id}","/reservoirs/gallery/upload-pictures/{id}",
+//                                "/reservoirs/gallery/delete/{id}", "/sendMail")
+//                        .hasAnyRole(RoleType.ADMIN.name())
+//                        .requestMatchers("/admin/ip/all", "/admin/ip/findByUser", "/admin/ip/lastDay",
+//                                "/admin/ip/thirtyDaysAgo", "/admin/ip/newForToday", "/admin/profiles",
+//                                "/admin/details/byId/{id}")
+//                        .hasAnyRole(RoleType.MODERATOR.name())
+//                        .anyRequest().authenticated()
+        httpSecurity.authorizeHttpRequests(authorizeRequest -> authorizeRequest
+
+                // Static resources
+                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                .requestMatchers(
+                        "/js/**",
+                        "/lib/**",
+                        "/css/**",
+                        "/images/**"
+                ).permitAll()
+
+                // Public pages
+                .requestMatchers(
+                        "/home",
+                        "/about",
+                        "/blog",
+                        "/contact",
+                        "/announced",
+                        "/donate",
+                        "/gallery",
+                        "/search",
+                        "/info"
+                ).permitAll()
+
+                // Legal pages
+                .requestMatchers(
+                        "/cookie-policy",
+                        "/privacy-policy",
+                        "/site-map",
+                        "/terms-and-conditions"
+                ).permitAll()
+
+                // Fishing pages
+                .requestMatchers(
+                        "/fishing/noshten-ribolov-2026",
+                        "/fishing/zabrana-za-ribolov-2026"
+                ).permitAll()
+
+                // Fish public pages
+                .requestMatchers(
+                        "/fish-list-type/fishing-type",
+                        "/fish-list-type/**"
+                ).permitAll()
+
+                // Reservoir public pages
+                .requestMatchers(
+                        "/reservoirs/reservoirsByType/reservoirs",
+                        "/reservoirs/reservoirsByType/private_reservoir",
+                        "/reservoirs/reservoirsByType/free_reservoir",
+                        "/reservoirs/reservoirsByType/countVisitors",
+                        "/reservoirs/{type}",
+                        "/reservoirs/reservoirsByType/{type}"
+                ).permitAll()
+
+                // Search endpoints
+                .requestMatchers(
+                        "/searchFishName",
+                        "/searchReservoir"
+                ).permitAll()
+
+                // SEO and public files
+                .requestMatchers(
+                        "/robots.txt",
+                        "/sitemap.xml",
+                        "/videoApp/**",
+                        "/imagesApp/**"
+                ).permitAll()
+
+                // Home, error and login
+                .requestMatchers(
+                        "/",
+                        "/error",
+                        "/error/**",
+                        "/users/login",
+                        "/users/login-error"
+                ).permitAll()
+
+                // Subscribe
+                .requestMatchers(
+                        "/subscribe/send"
+                ).permitAll()
+
+                // Moderator - fish
+                .requestMatchers(
+                        "/fish/add/adding-fish"
+                ).hasAnyRole(RoleType.MODERATOR.name())
+
+                // Moderator - reservoirs and fish list
+                .requestMatchers(
+                        "/reservoirs/add/reservoirAdd",
+                        "/reservoirs/reservoirsEdit/{id}",
+                        "/reservoirs/delete/{id}",
+                        "/fish-list-type/delete/{urlName}",
+                        "/fish-list-type/add/adding-fish"
+                ).hasAnyRole(RoleType.MODERATOR.name())
+
+                // Admin - profiles
+                .requestMatchers(
+                        "/profile/profiles"
+                ).hasAnyRole(RoleType.ADMIN.name())
+
+                // Admin - gallery and mail
+                .requestMatchers(
+                        "/reservoirs/gallery/{id}",
+                        "/reservoirs/gallery/upload-pictures/{id}",
+                        "/reservoirs/gallery/delete/{id}",
+                        "/sendMail"
+                ).hasAnyRole(RoleType.ADMIN.name())
+
+                // Moderator - admin panel
+                .requestMatchers(
+                        "/admin/ip/all",
+                        "/admin/ip/findByUser",
+                        "/admin/ip/lastDay",
+                        "/admin/ip/thirtyDaysAgo",
+                        "/admin/ip/newForToday",
+                        "/admin/profiles",
+                        "/admin/details/byId/{id}"
+                ).hasAnyRole(RoleType.MODERATOR.name())
+
+                // Everything else
+                .anyRequest().authenticated()
+        ).headers(h -> h.cacheControl(HeadersConfigurer.CacheControlConfig::disable)
         ).exceptionHandling(
                 exceptionHandling -> exceptionHandling
                         .authenticationEntryPoint((request, response, authException) -> {
