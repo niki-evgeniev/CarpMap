@@ -48,9 +48,25 @@ public class HomeController {
         return modelAndView;
     }
 
-    @GetMapping("/cookiePolicy")
+    @GetMapping("/cookie-policy")
     public ModelAndView cookiePolicy() {
-        return new ModelAndView("cookiePolicy");
+        return new ModelAndView("policy/cookiePolicy2");
     }
+
+    @GetMapping("/privacy-policy")
+    public ModelAndView privacyPolicy() {
+        return new ModelAndView("policy/privacyPolicy2");
+    }
+
+    @GetMapping("/site-map")
+    public ModelAndView siteMap() {
+        return new ModelAndView("policy/siteMap");
+    }
+
+    @GetMapping("/terms-and-conditions")
+    public ModelAndView termsAndConditions() {
+        return new ModelAndView("policy/termsAndConditions");
+    }
+
 
 }
