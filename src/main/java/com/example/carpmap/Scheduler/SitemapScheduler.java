@@ -32,9 +32,8 @@ public class SitemapScheduler {
         this.fishListRepository = fishListRepository;
     }
 
-//            @Scheduled(cron = "0 */1 * * * *")
+    //            @Scheduled(cron = "0 */1 * * * *")
     @Scheduled(cron = "0 0 */12 * * *")
-//    @Scheduled(cron = "0 0 0 1 * ?")
     public void createSitemap() throws MalformedURLException, ParseException {
 
         createFolderForSitemap();
@@ -145,25 +144,6 @@ public class SitemapScheduler {
                 .priority(1.0)
                 .build();
         webSitemapGenerator.addUrl(webSitemapUrlInformation);
-        //        regulations
-        LocalDate time =
-                LocalDate.parse(day = LocalDate.of(2026, 5, 1).toString());
-        WebSitemapUrl webSitemapUrlBan2026 = new WebSitemapUrl
-                .Options("https://carpmap.bg/fishing/zabrana-za-ribolov-2026")
-                .lastMod(day)
-                .changeFreq(ChangeFreq.DAILY)
-                .priority(0.9)
-                .build();
-        webSitemapGenerator.addUrl(webSitemapUrlBan2026);
-
-        WebSitemapUrl webSitemapUrlNightFishing2026 = new WebSitemapUrl
-                .Options("https://carpmap.bg/fishing/noshten-ribolov-2026")
-                .lastMod(day)
-                .changeFreq(ChangeFreq.DAILY)
-                .priority(0.9)
-                .build();
-        webSitemapGenerator.addUrl(webSitemapUrlNightFishing2026);
-        //regulations END
 
         List<FishList> allFishList = fishListRepository.findAll();
         for (FishList fishList : allFishList) {
@@ -177,6 +157,58 @@ public class SitemapScheduler {
                     .build();
             webSitemapGenerator.addUrl(webSitemapUrlFishList);
         }
+
+        //  ***************      regulations ***************
+        LocalDate time =
+                LocalDate.parse(day = LocalDate.of(2026, 5, 1).toString());
+        WebSitemapUrl webSitemapUrlBan2026 = new WebSitemapUrl
+                .Options("https://carpmap.bg/fishing/zabrana-za-ribolov-2026")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.MONTHLY)
+                .priority(0.9)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlBan2026);
+
+        WebSitemapUrl webSitemapUrlNightFishing2026 = new WebSitemapUrl
+                .Options("https://carpmap.bg/fishing/noshten-ribolov-2026")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.MONTHLY)
+                .priority(0.9)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlNightFishing2026);
+        // ***************  regulations END ***************
+
+        // *************** Policy ***************
+        WebSitemapUrl webSitemapUrlCookiePolicy = new WebSitemapUrl
+                .Options("https://carpmap.bg/cookie-policy")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.MONTHLY)
+                .priority(0.8)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlCookiePolicy);
+        WebSitemapUrl webSitemapUrlPrivacyPolicy = new WebSitemapUrl
+                .Options("https://carpmap.bg/privacy-policy")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.MONTHLY)
+                .priority(0.8)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlPrivacyPolicy);
+        WebSitemapUrl webSitemapUrlSiteMap = new WebSitemapUrl
+                .Options("https://carpmap.bg/site-map")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.MONTHLY)
+                .priority(0.8)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlSiteMap);
+        WebSitemapUrl webSitemapUrlTermsAndConditions = new WebSitemapUrl
+                .Options("https://carpmap.bg/terms-and-conditions")
+                .lastMod(day)
+                .changeFreq(ChangeFreq.MONTHLY)
+                .priority(0.8)
+                .build();
+        webSitemapGenerator.addUrl(webSitemapUrlTermsAndConditions);
+        // *************** Policy END ***************
+
         webSitemapGenerator.write();
         LOGGER.info("UPDATE SITEMAP.XML SUCCESSFUL");
     }
