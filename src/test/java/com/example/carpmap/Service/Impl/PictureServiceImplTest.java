@@ -1,5 +1,6 @@
 package com.example.carpmap.Service.Impl;
 
+import com.example.carpmap.Models.DTO.Reservoirs.ReservoirEditGalleryDTO;
 import com.example.carpmap.Models.DTO.Reservoirs.ReservoirPicturesDTO;
 import com.example.carpmap.Models.Entity.Picture;
 import com.example.carpmap.Models.Entity.Reservoir;
@@ -8,20 +9,35 @@ import com.example.carpmap.Repository.ReservoirRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class PictureServiceImplTest {
+class PictureServiceImplTest {
 
     @Mock
     private PictureRepository pictureRepository;
@@ -43,31 +59,43 @@ public class PictureServiceImplTest {
         reservoir = new Reservoir();
         reservoir.setId(1L);
         reservoir.setName("Test Reservoir");
+        reservoir.setUrlName("test-reservoir");
 
         picture = new Picture();
         picture.setId(1L);
         picture.setImageURL("http://test.com/image.jpg");
+        picture.setImageDiskUrl("imagesApp/reservoirs/test-reservoir/image.jpg");
         picture.setReservoir(reservoir);
+        picture.setLoadFromDisk(false);
     }
 
     @Test
-    void getAllReservoirPicture_ShouldReturnPictures() {
+    void getAllReservoirPicture_ShouldReturnMappedPictures() {
+        ReservoirPicturesDTO dto = new ReservoirPicturesDTO();
+        dto.setImageURL("mapped-url");
+
         when(pictureRepository.findAllByReservoirId(1L)).thenReturn(List.of(picture));
-        when(modelMapper.map(any(Picture.class), eq(ReservoirPicturesDTO.class))).thenReturn(new ReservoirPicturesDTO());
+        when(modelMapper.map(picture, ReservoirPicturesDTO.class)).thenReturn(dto);
 
         List<ReservoirPicturesDTO> pictures = pictureService.getAllReservoirPicture(1L);
 
         assertEquals(1, pictures.size());
-        verify(pictureRepository, times(1)).findAllByReservoirId(1L);
+        assertEquals("mapped-url", pictures.get(0).getImageURL());
+        verify(pictureRepository).findAllByReservoirId(1L);
+        verify(modelMapper).map(picture, ReservoirPicturesDTO.class);
     }
 
     @Test
-    void saveImages_ShouldSaveValidImages() {
-        List<String> imageLinks = List.of("http://test.com/image1.jpg", "http://test.com/image2.jpg");
+    void saveImages_ShouldSaveOnlyNonBlankImages() {
+        List<String> imageLinks = List.of("http://test.com/image1.jpg", "   ", "http://test.com/image2.jpg");
 
         pictureService.saveImages(imageLinks, reservoir);
 
-        verify(pictureRepository, times(2)).save(any(Picture.class));
+        ArgumentCaptor<Picture> captor = ArgumentCaptor.forClass(Picture.class);
+        verify(pictureRepository, times(2)).save(captor.capture());
+        assertEquals("http://test.com/image1.jpg", captor.getAllValues().get(0).getImageURL());
+        assertEquals("http://test.com/image2.jpg", captor.getAllValues().get(1).getImageURL());
+        assertEquals(reservoir, captor.getAllValues().get(0).getReservoir());
     }
 
     @Test
@@ -76,28 +104,187 @@ public class PictureServiceImplTest {
 
         pictureService.deleteAllListOfPicture(1L);
 
-        verify(pictureRepository, times(1)).deleteAll(anyList());
+        verify(pictureRepository).deleteAll(anyList());
     }
 
     @Test
-    void getAllReservoirPictureByName_ShouldReturnPictures_WhenReservoirExists() {
+    void findAllPicture_ShouldReturnGalleryDtos() {
+        picture.setImageDiskUrl("disk-url");
+        when(pictureRepository.findAllByReservoirId(1L)).thenReturn(List.of(picture));
+
+        List<ReservoirEditGalleryDTO> result = pictureService.findAllPicture(1L);
+
+        assertEquals(1, result.size());
+        assertEquals(1L, result.get(0).getId());
+        assertEquals(1L, result.get(0).getIdPic());
+        assertEquals("disk-url", result.get(0).getImageDiskUrl());
+    }
+
+    @Test
+    void getAllReservoirPictureByName_ShouldReturnMappedPictures_WhenLoadFromDiskIsFalse() {
+        ReservoirPicturesDTO dto = new ReservoirPicturesDTO();
+        dto.setImageURL("mapped-url");
+
         when(reservoirRepository.findByName("Test Reservoir")).thenReturn(Optional.of(reservoir));
         when(pictureRepository.findAllByReservoirId(1L)).thenReturn(List.of(picture));
-        when(modelMapper.map(any(Picture.class), eq(ReservoirPicturesDTO.class))).thenReturn(new ReservoirPicturesDTO());
+        when(modelMapper.map(picture, ReservoirPicturesDTO.class)).thenReturn(dto);
 
         List<ReservoirPicturesDTO> pictures = pictureService.getAllReservoirPictureByName("Test Reservoir");
 
         assertNotNull(pictures);
         assertEquals(1, pictures.size());
+        assertEquals("mapped-url", pictures.get(0).getImageURL());
+    }
+
+    @Test
+    void getAllReservoirPictureByName_ShouldReturnDiskPictures_WhenLoadFromDiskIsTrue() {
+        picture.setLoadFromDisk(true);
+        picture.setImageDiskUrl("disk-image-url");
+
+        when(reservoirRepository.findByName("Test Reservoir")).thenReturn(Optional.of(reservoir));
+        when(pictureRepository.findAllByReservoirId(1L)).thenReturn(List.of(picture));
+
+        List<ReservoirPicturesDTO> pictures = pictureService.getAllReservoirPictureByName("Test Reservoir");
+
+        assertNotNull(pictures);
+        assertEquals(1, pictures.size());
+        assertEquals("disk-image-url", pictures.get(0).getImageURL());
+        verify(modelMapper, never()).map(any(Picture.class), eq(ReservoirPicturesDTO.class));
     }
 
     @Test
     void getAllReservoirPictureByName_ShouldReturnNull_WhenReservoirDoesNotExist() {
-        when(reservoirRepository.findByName("Nonexistent"))
-                .thenReturn(Optional.empty());
+        when(reservoirRepository.findByName("Nonexistent")).thenReturn(Optional.empty());
 
         List<ReservoirPicturesDTO> pictures = pictureService.getAllReservoirPictureByName("Nonexistent");
 
         assertNull(pictures);
+    }
+
+    @Test
+    void getAllReservoirPictureByName_ShouldReturnNull_WhenReservoirHasNoPictures() {
+        when(reservoirRepository.findByName("Test Reservoir")).thenReturn(Optional.of(reservoir));
+        when(pictureRepository.findAllByReservoirId(1L)).thenReturn(List.of());
+
+        List<ReservoirPicturesDTO> pictures = pictureService.getAllReservoirPictureByName("Test Reservoir");
+
+        assertNull(pictures);
+    }
+
+    @Test
+    void uploadImages_ShouldReturnReservoirNotExist_WhenReservoirMissing() {
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.empty());
+
+        String result = pictureService.uploadImages(1L, List.of());
+
+        assertEquals("reservoir not exist", result);
+        verify(pictureRepository, never()).save(any(Picture.class));
+    }
+
+    @Test
+    void uploadImages_ShouldReturnNoPicturesSelected_WhenPicturesNull() {
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+
+        String result = pictureService.uploadImages(1L, null);
+
+        assertEquals("no pictures selected", result);
+        verify(pictureRepository, never()).save(any(Picture.class));
+    }
+
+    @Test
+    void uploadImages_ShouldReturnNoPicturesSelected_WhenPicturesEmpty() {
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+
+        String result = pictureService.uploadImages(1L, List.of());
+
+        assertEquals("no pictures selected", result);
+        verify(pictureRepository, never()).save(any(Picture.class));
+    }
+
+    @Test
+    void uploadImages_ShouldReturnMaximumAllowed_WhenMoreThanFourPictures() {
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+        List<MultipartFile> pictures = List.of(
+                new MockMultipartFile("p1", "1.jpg", "image/jpeg", "1".getBytes()),
+                new MockMultipartFile("p2", "2.jpg", "image/jpeg", "2".getBytes()),
+                new MockMultipartFile("p3", "3.jpg", "image/jpeg", "3".getBytes()),
+                new MockMultipartFile("p4", "4.jpg", "image/jpeg", "4".getBytes()),
+                new MockMultipartFile("p5", "5.jpg", "image/jpeg", "5".getBytes())
+        );
+
+        String result = pictureService.uploadImages(1L, pictures);
+
+        assertEquals("maximum 4 pictures allowed", result);
+        verify(pictureRepository, never()).save(any(Picture.class));
+    }
+
+    @Test
+    void uploadImages_ShouldSkipEmptyAndFilesWithoutExtension_AndSaveOnlyValidOnes() {
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+        List<MultipartFile> pictures = List.of(
+                new MockMultipartFile("p1", "valid.jpg", "image/jpeg", "img1".getBytes()),
+                new MockMultipartFile("p2", "", "image/jpeg", new byte[0]),
+                new MockMultipartFile("p3", "invalid", "image/jpeg", "img2".getBytes())
+        );
+
+        String result = pictureService.uploadImages(1L, pictures);
+
+        ArgumentCaptor<Picture> captor = ArgumentCaptor.forClass(Picture.class);
+        assertEquals("pictures uploaded successfully", result);
+        verify(pictureRepository).save(captor.capture());
+        assertTrue(captor.getValue().getImageDiskUrl().contains("reservoirs/test-reservoir/test-reservoir-gallery-"));
+        assertTrue(captor.getValue().getImageDiskUrl().endsWith(".jpg"));
+        assertEquals(reservoir, captor.getValue().getReservoir());
+    }
+
+    @Test
+    void deleteImage_ShouldDeletePictureAndReturnSuccess_WhenEntitiesExist() throws Exception {
+        picture.setImageDiskUrl("test-reservoir/delete-me.jpg");
+        Path filePath = Path.of("imagesApp", "reservoirs", "test-reservoir", "delete-me.jpg");
+        Files.createDirectories(filePath.getParent());
+        Files.writeString(filePath, "content");
+
+        when(pictureRepository.findById(1L)).thenReturn(Optional.of(picture));
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+
+        String result = pictureService.deleteImage(1L, 1L);
+
+        assertEquals("Delete successful", result);
+        assertFalse(Files.exists(filePath));
+        verify(pictureRepository).delete(picture);
+    }
+
+    @Test
+    void deleteImage_ShouldDeleteRepositoryRecord_WhenImagePathBlank() {
+        picture.setImageDiskUrl(" ");
+        when(pictureRepository.findById(1L)).thenReturn(Optional.of(picture));
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+
+        String result = pictureService.deleteImage(1L, 1L);
+
+        assertEquals("Delete successful", result);
+        verify(pictureRepository).delete(picture);
+    }
+
+    @Test
+    void deleteImage_ShouldReturnEmptyString_WhenPictureMissing() {
+        when(pictureRepository.findById(1L)).thenReturn(Optional.empty());
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+
+        String result = pictureService.deleteImage(1L, 1L);
+
+        assertEquals("", result);
+        verify(pictureRepository, never()).delete(any(Picture.class));
+    }
+
+    @Test
+    void deleteImage_ShouldReturnEmptyString_WhenReservoirMissing() {
+        when(pictureRepository.findById(1L)).thenReturn(Optional.of(picture));
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.empty());
+
+        String result = pictureService.deleteImage(1L, 1L);
+
+        assertEquals("", result);
+        verify(pictureRepository, never()).delete(any(Picture.class));
     }
 }
