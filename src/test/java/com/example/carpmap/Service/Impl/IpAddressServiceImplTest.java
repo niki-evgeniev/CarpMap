@@ -6,23 +6,40 @@ import com.example.carpmap.Models.Entity.IpAddress;
 import com.example.carpmap.Models.Entity.User;
 import com.example.carpmap.Repository.IpAddressRepository;
 import com.example.carpmap.Repository.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.modelmapper.ModelMapper;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class IpAddressServiceImplTest {
@@ -48,13 +65,41 @@ class IpAddressServiceImplTest {
         ipAddress.setId(1L);
         ipAddress.setAddress("192.168.0.1");
         ipAddress.setCountVisits(1L);
-        ipAddress.setTimeToAdd(LocalDateTime.now());
-        ipAddress.setLastSeen(LocalDateTime.now());
+        ipAddress.setTimeToAdd(LocalDateTime.now().minusDays(2));
+        ipAddress.setLastSeen(LocalDateTime.now().minusHours(1));
         ipAddress.setBanned(false);
 
         user = new User();
         user.setId(1L);
         user.setUsername("testUser");
+    }
+
+    @AfterEach
+    void tearDown() {
+        RequestContextHolder.resetRequestAttributes();
+    }
+
+    @Test
+    void getIp_ShouldReturnForwardedHeader_WhenPresent() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("X-Forwarded-For", "10.10.10.10");
+        request.setRemoteAddr("127.0.0.1");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+        String result = ipAddressService.getIp();
+
+        assertEquals("10.10.10.10", result);
+    }
+
+    @Test
+    void getIp_ShouldReturnRemoteAddress_WhenForwardedHeaderMissing() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("127.0.0.1");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+        String result = ipAddressService.getIp();
+
+        assertEquals("127.0.0.1", result);
     }
 
     @Test
@@ -64,28 +109,100 @@ class IpAddressServiceImplTest {
         Long result = ipAddressService.findAllVisits();
 
         assertEquals(10L, result);
-        verify(ipAddressRepository, times(1)).sumAllCounts();
+        verify(ipAddressRepository).sumAllCounts();
     }
 
     @Test
-    void checkIpAddressWhenUserLogin_NewIp_ShouldSaveIp() {
+    void checkIpAddressWhenUserLogin_NewIp_ShouldSaveIpWithUser() {
         when(ipAddressRepository.findByAddress("192.168.0.1")).thenReturn(Optional.empty());
         when(userRepository.findByUsername("testUser")).thenReturn(Optional.of(user));
 
         ipAddressService.checkIpAddressWhenUserLogin("testUser", "192.168.0.1");
 
-        verify(ipAddressRepository, times(1)).save(any(IpAddress.class));
+        ArgumentCaptor<IpAddress> captor = ArgumentCaptor.forClass(IpAddress.class);
+        verify(ipAddressRepository).save(captor.capture());
+        assertEquals("192.168.0.1", captor.getValue().getAddress());
+        assertEquals(1L, captor.getValue().getCountVisits());
+        assertEquals(user, captor.getValue().getUser());
+        assertNotNull(captor.getValue().getTimeToAdd());
     }
 
     @Test
-    void checkIpAddressWhenUserLogin_ExistingIp_ShouldUpdateCount() {
+    void checkIpAddressWhenUserLogin_ExistingIpWithoutUser_ShouldAttachUserAndIncrementCount() {
+        ipAddress.setUser(null);
         when(ipAddressRepository.findByAddress("192.168.0.1")).thenReturn(Optional.of(ipAddress));
         when(userRepository.findByUsername("testUser")).thenReturn(Optional.of(user));
 
         ipAddressService.checkIpAddressWhenUserLogin("testUser", "192.168.0.1");
 
         assertEquals(2L, ipAddress.getCountVisits());
-        verify(ipAddressRepository, times(1)).save(ipAddress);
+        assertEquals(user, ipAddress.getUser());
+        assertNotNull(ipAddress.getLastSeen());
+        verify(ipAddressRepository).save(ipAddress);
+    }
+
+    @Test
+    void checkIpAddressWhenUserLogin_ExistingIpWithUser_ShouldIncrementCount() {
+        ipAddress.setUser(user);
+        when(ipAddressRepository.findByAddress("192.168.0.1")).thenReturn(Optional.of(ipAddress));
+        when(userRepository.findByUsername("testUser")).thenReturn(Optional.of(user));
+
+        ipAddressService.checkIpAddressWhenUserLogin("testUser", "192.168.0.1");
+
+        assertEquals(2L, ipAddress.getCountVisits());
+        verify(ipAddressRepository).save(ipAddress);
+    }
+
+    @Test
+    void checkIpAddressAndAddToDB_NewIp_ShouldSaveIp() {
+        String newIp = "192.168.0.2";
+        when(ipAddressRepository.findByAddress(newIp)).thenReturn(Optional.empty());
+
+        ipAddressService.checkIpAddressAndAddToDB(newIp);
+
+        verify(ipAddressRepository).save(any(IpAddress.class));
+    }
+
+    @Test
+    void checkIpAddressAndAddToDB_ExistingIp_ShouldIncrementCountAndSetLastSeen() {
+        when(ipAddressRepository.findByAddress("192.168.0.1")).thenReturn(Optional.of(ipAddress));
+
+        ipAddressService.checkIpAddressAndAddToDB("192.168.0.1");
+
+        assertEquals(2L, ipAddress.getCountVisits());
+        assertNotNull(ipAddress.getLastSeen());
+        verify(ipAddressRepository).save(ipAddress);
+    }
+
+    @Test
+    void checkIpAddressAndAddToDB_DoubleCheckBranch_ShouldIncrementCount() {
+        IpAddress newEntityWithoutId = new IpAddress();
+        newEntityWithoutId.setAddress("192.168.0.3");
+        newEntityWithoutId.setCountVisits(1L);
+
+        IpAddress existingEntity = new IpAddress();
+        existingEntity.setId(7L);
+        existingEntity.setAddress("192.168.0.3");
+        existingEntity.setCountVisits(2L);
+
+        when(ipAddressRepository.findByAddress("192.168.0.3"))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(existingEntity));
+
+        ipAddressService.checkIpAddressAndAddToDB("192.168.0.3");
+
+        assertEquals(3L, existingEntity.getCountVisits());
+        verify(ipAddressRepository).save(existingEntity);
+    }
+
+    @Test
+    void checkIpAddressAndAddToDB_WhenDuplicateCaught_ShouldNotThrow() {
+        when(ipAddressRepository.findByAddress("192.168.0.4")).thenReturn(Optional.empty());
+        when(ipAddressRepository.save(any(IpAddress.class))).thenThrow(new DataIntegrityViolationException("duplicate"));
+
+        ipAddressService.checkIpAddressAndAddToDB("192.168.0.4");
+
+        verify(ipAddressRepository).save(any(IpAddress.class));
     }
 
     @Test
@@ -96,7 +213,17 @@ class IpAddressServiceImplTest {
 
         assertTrue(result);
         assertTrue(ipAddress.getBanned());
-        verify(ipAddressRepository, times(1)).save(ipAddress);
+        verify(ipAddressRepository).save(ipAddress);
+    }
+
+    @Test
+    void banIp_ShouldReturnFalse_WhenIpMissing() {
+        when(ipAddressRepository.findById(1L)).thenReturn(Optional.empty());
+
+        boolean result = ipAddressService.banIp(1L);
+
+        assertFalse(result);
+        verify(ipAddressRepository, never()).save(any(IpAddress.class));
     }
 
     @Test
@@ -108,127 +235,136 @@ class IpAddressServiceImplTest {
 
         assertTrue(result);
         assertFalse(ipAddress.getBanned());
-        verify(ipAddressRepository, times(1)).save(ipAddress);
+        verify(ipAddressRepository).save(ipAddress);
     }
 
     @Test
-    void findByIpAddress_ShouldReturnMatchingIps() {
-        // Arrange
-        SearchIpDTO searchIpDTO = new SearchIpDTO();
-        searchIpDTO.setAddress("192.168.0.1");
-        
-        IpAddress ipAddress = new IpAddress();
-        ipAddress.setAddress("192.168.0.1");
-        ipAddress.setBanned(false);
-        
-        AllIpDTO allIpDTO = new AllIpDTO();
-        allIpDTO.setAddress("192.168.0.1");
-        
-        Page<IpAddress> page = new PageImpl<>(List.of(ipAddress));
-        when(ipAddressRepository.findAllByAddress(any(Pageable.class), eq("192.168.0.1"))).thenReturn(page);
-        when(modelMapper.map(any(IpAddress.class), eq(AllIpDTO.class))).thenReturn(allIpDTO);
+    void unbanIp_ShouldReturnFalse_WhenIpMissing() {
+        when(ipAddressRepository.findById(1L)).thenReturn(Optional.empty());
 
-        // Act
-        Page<AllIpDTO> result = ipAddressService.findByIpAddress(Pageable.unpaged(), searchIpDTO);
+        boolean result = ipAddressService.unbanIp(1L);
 
-        // Assert
-        assertFalse(result.isEmpty());
-        assertEquals("192.168.0.1", result.getContent().get(0).getAddress());
-        verify(ipAddressRepository).findAllByAddress(any(Pageable.class), eq("192.168.0.1"));
+        assertFalse(result);
+        verify(ipAddressRepository, never()).save(any(IpAddress.class));
     }
 
     @Test
-    void getAllIpsAddress_ShouldReturnPageOfIps() {
-        // Arrange
-        IpAddress ipAddress = new IpAddress();
-        ipAddress.setAddress("192.168.0.1");
-        
+    void getAllIpsAddress_ShouldReturnMappedPageWithBannedAndUserId() {
+        ipAddress.setUser(user);
         AllIpDTO allIpDTO = new AllIpDTO();
         allIpDTO.setAddress("192.168.0.1");
-        
         Page<IpAddress> page = new PageImpl<>(List.of(ipAddress));
         when(ipAddressRepository.findAll(any(Pageable.class))).thenReturn(page);
-        when(modelMapper.map(any(IpAddress.class), eq(AllIpDTO.class))).thenReturn(allIpDTO);
+        when(modelMapper.map(ipAddress, AllIpDTO.class)).thenReturn(allIpDTO);
 
-        // Act
         Page<AllIpDTO> result = ipAddressService.getAllIpsAddress(Pageable.unpaged());
 
-        // Assert
         assertFalse(result.isEmpty());
         assertEquals("192.168.0.1", result.getContent().get(0).getAddress());
+        assertEquals("false", result.getContent().get(0).getIsBanned());
+        assertEquals("testUser", result.getContent().get(0).getUserId());
+    }
+
+    @Test
+    void findOnlyUsedByUser_ShouldReturnMappedPage() {
+        ipAddress.setUser(user);
+        AllIpDTO allIpDTO = new AllIpDTO();
+        Page<IpAddress> page = new PageImpl<>(List.of(ipAddress));
+        when(ipAddressRepository.findAllByUserIsNotNull(any(Pageable.class))).thenReturn(page);
+        when(modelMapper.map(ipAddress, AllIpDTO.class)).thenReturn(allIpDTO);
+
+        Page<AllIpDTO> result = ipAddressService.findOnlyUsedByUser(Pageable.unpaged(), "user");
+
+        assertEquals(1, result.getContent().size());
+        assertEquals("testUser", result.getContent().get(0).getUserId());
+    }
+
+    @Test
+    void findLastDay_ShouldReturnMappedPage() {
+        AllIpDTO allIpDTO = new AllIpDTO();
+        Page<IpAddress> page = new PageImpl<>(List.of(ipAddress));
+        when(ipAddressRepository.findAllIpAddressesFromLastDay(any(LocalDateTime.class), any(Pageable.class))).thenReturn(page);
+        when(modelMapper.map(ipAddress, AllIpDTO.class)).thenReturn(allIpDTO);
+
+        Page<AllIpDTO> result = ipAddressService.findLastDay(Pageable.unpaged(), "lastDay");
+
+        assertEquals(1, result.getContent().size());
+        verify(ipAddressRepository).findAllIpAddressesFromLastDay(any(LocalDateTime.class), any(Pageable.class));
     }
 
     @Test
     void findLastDayVisitor_ShouldReturnCount() {
-        // Arrange
-        doReturn(5L).when(ipAddressRepository)
-                .countByLastSeenDateTime(any(LocalDateTime.class), any(LocalDateTime.class));
+        when(ipAddressRepository.countUserForToday(any(LocalDateTime.class), any(LocalDateTime.class))).thenReturn(5L);
 
-        // Act
         Long result = ipAddressService.findLastDayVisitor();
 
-        // Assert
         assertEquals(5L, result);
     }
 
     @Test
-    void checkIpAddressAndAddToDB_NewIp_ShouldSaveIp() {
-        // Arrange
-        String newIp = "192.168.0.2";
-        when(ipAddressRepository.findByAddress(newIp)).thenReturn(Optional.empty());
+    void findNewUsersForToday_ShouldReturnCount() {
+        when(ipAddressRepository.countNewUserForToday(any(LocalDateTime.class), any(LocalDateTime.class))).thenReturn(3L);
 
-        // Act
-        ipAddressService.checkIpAddressAndAddToDB(newIp);
+        Long result = ipAddressService.findNewUsersForToday();
 
-        // Assert
-        verify(ipAddressRepository).save(argThat(ip -> 
-            ip.getAddress().equals(newIp) && 
-            ip.getCountVisits() == 1L &&
-            !ip.getBanned()
-        ));
+        assertEquals(3L, result);
+    }
+
+    @Test
+    void findNewForToday_ShouldReturnMappedPage() {
+        AllIpDTO allIpDTO = new AllIpDTO();
+        Page<IpAddress> page = new PageImpl<>(List.of(ipAddress));
+        when(ipAddressRepository.findNewUsersForToday(any(LocalDateTime.class), any(LocalDateTime.class), any(Pageable.class)))
+                .thenReturn(page);
+        when(modelMapper.map(ipAddress, AllIpDTO.class)).thenReturn(allIpDTO);
+
+        Page<AllIpDTO> result = ipAddressService.findNewForToday(Pageable.unpaged(), "new");
+
+        assertEquals(1, result.getContent().size());
     }
 
     @Test
     void findAllBanned_ShouldReturnBannedIps() {
-        // Arrange
-        IpAddress bannedIp = new IpAddress();
-        bannedIp.setAddress("192.168.0.1");
-        bannedIp.setBanned(true);
-        
+        ipAddress.setBanned(true);
         AllIpDTO allIpDTO = new AllIpDTO();
         allIpDTO.setAddress("192.168.0.1");
-        
-        Page<IpAddress> page = new PageImpl<>(List.of(bannedIp));
+        Page<IpAddress> page = new PageImpl<>(List.of(ipAddress));
         when(ipAddressRepository.findAllByIsBannedIs(eq(true), any(Pageable.class))).thenReturn(page);
-        when(modelMapper.map(any(IpAddress.class), eq(AllIpDTO.class))).thenReturn(allIpDTO);
+        when(modelMapper.map(ipAddress, AllIpDTO.class)).thenReturn(allIpDTO);
 
-        // Act
         Page<AllIpDTO> result = ipAddressService.findAllBanned(Pageable.unpaged(), "banned");
 
-        // Assert
         assertFalse(result.isEmpty());
-        assertEquals("192.168.0.1", result.getContent().get(0).getAddress());
+        assertEquals("true", result.getContent().get(0).getIsBanned());
     }
 
     @Test
-    void findOnlyUsedByUser_ShouldReturnUserIps() {
-        // Arrange
-        IpAddress userIp = new IpAddress();
-        userIp.setAddress("192.168.0.1");
-        userIp.setUser(user);
-        
+    void findByIpAddress_ShouldReturnMatchingIps() {
+        SearchIpDTO searchIpDTO = new SearchIpDTO();
+        searchIpDTO.setAddress("192.168.0.1");
         AllIpDTO allIpDTO = new AllIpDTO();
         allIpDTO.setAddress("192.168.0.1");
-        
-        Page<IpAddress> page = new PageImpl<>(List.of(userIp));
-        when(ipAddressRepository.findAllByUserIsNotNull(any(Pageable.class))).thenReturn(page);
-        when(modelMapper.map(any(IpAddress.class), eq(AllIpDTO.class))).thenReturn(allIpDTO);
+        Page<IpAddress> page = new PageImpl<>(List.of(ipAddress));
+        when(ipAddressRepository.findAllByAddress(any(Pageable.class), eq("192.168.0.1"))).thenReturn(page);
+        when(modelMapper.map(ipAddress, AllIpDTO.class)).thenReturn(allIpDTO);
 
-        // Act
-        Page<AllIpDTO> result = ipAddressService.findOnlyUsedByUser(Pageable.unpaged(), "user");
+        Page<AllIpDTO> result = ipAddressService.findByIpAddress(Pageable.unpaged(), searchIpDTO);
 
-        // Assert
         assertFalse(result.isEmpty());
         assertEquals("192.168.0.1", result.getContent().get(0).getAddress());
+        assertEquals("false", result.getContent().get(0).getIsBanned());
+    }
+
+    @Test
+    void findThirtyDaysAgo_ShouldReturnMappedPage() {
+        AllIpDTO allIpDTO = new AllIpDTO();
+        Page<IpAddress> page = new PageImpl<>(List.of(ipAddress));
+        when(ipAddressRepository.findAllIpAddressesFromLast30Days(any(LocalDateTime.class), any(Pageable.class)))
+                .thenReturn(page);
+        when(modelMapper.map(ipAddress, AllIpDTO.class)).thenReturn(allIpDTO);
+
+        Page<AllIpDTO> result = ipAddressService.findThirtyDaysAgo(Pageable.unpaged(), "30days");
+
+        assertEquals(1, result.getContent().size());
     }
 }
