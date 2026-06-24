@@ -22,9 +22,8 @@ public class BannedUserServiceImpl implements BannedUserService {
 
         Optional<IpAddress> ipAddress = ipAddressRepository.findByAddress(cloudflareIp);
 
-        if (ipAddress.isPresent()) {
-            return ipAddress.get().getBanned();
-        }
-        return false;
+        return ipAddress
+                .map(IpAddress::getBanned)
+                .orElse(false);
     }
 }
