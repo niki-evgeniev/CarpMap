@@ -7,8 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
 
@@ -43,6 +43,22 @@ class CountryServiceImplTest {
         countryService.addFirstCountry();
 
         verify(countryRepository, times(2)).save(any(Country.class));
+    }
+
+    @Test
+    void testAddFirstCountry_ShouldSaveDefaultCountries_WhenNoCountriesExist() {
+        when(countryRepository.count()).thenReturn(0L);
+        ArgumentCaptor<Country> countryCaptor = ArgumentCaptor.forClass(Country.class);
+
+        countryService.addFirstCountry();
+
+        verify(countryRepository, times(2)).save(countryCaptor.capture());
+        List<Country> savedCountries = countryCaptor.getAllValues();
+
+        assertEquals("Bulgaria", savedCountries.get(0).getCountry());
+        assertEquals("BG", savedCountries.get(0).getCountryCode());
+        assertEquals("Germany", savedCountries.get(1).getCountry());
+        assertEquals("GN", savedCountries.get(1).getCountryCode());
     }
 
     @Test
@@ -84,5 +100,17 @@ class CountryServiceImplTest {
 
         verify(countryRepository, times(1)).findAll();
         verify(modelMapper, times(2)).map(any(Country.class), eq(CountryDTO.class));
+    }
+
+    @Test
+    void testGetAllCountry_ShouldReturnEmptyList_WhenNoCountriesExist() {
+        when(countryRepository.findAll()).thenReturn(List.of());
+
+        List<CountryDTO> result = countryService.getAllCountry();
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(countryRepository).findAll();
+        verify(modelMapper, never()).map(any(Country.class), eq(CountryDTO.class));
     }
 }
