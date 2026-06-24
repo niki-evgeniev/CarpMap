@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -235,6 +236,59 @@ class PictureServiceImplTest {
         assertTrue(captor.getValue().getImageDiskUrl().contains("reservoirs/test-reservoir/test-reservoir-gallery-"));
         assertTrue(captor.getValue().getImageDiskUrl().endsWith(".jpg"));
         assertEquals(reservoir, captor.getValue().getReservoir());
+        deleteUploadedFile(captor.getValue().getImageDiskUrl());
+    }
+
+    @Test
+    void uploadImages_ShouldReturnSuccessAndNotSave_WhenAllPicturesAreInvalid() {
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+        List<MultipartFile> pictures = List.of(
+                new MockMultipartFile("p1", "", "image/jpeg", new byte[0]),
+                new MockMultipartFile("p2", "invalid", "image/jpeg", "img".getBytes())
+        );
+
+        String result = pictureService.uploadImages(1L, pictures);
+
+        assertEquals("pictures uploaded successfully", result);
+        verify(pictureRepository, never()).save(any(Picture.class));
+    }
+
+    @Test
+    void uploadImages_ShouldSaveAllValidPictures() {
+        reservoir.setUrlName("test-reservoir-multi");
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+        List<MultipartFile> pictures = List.of(
+                new MockMultipartFile("p1", "first.jpg", "image/jpeg", "first".getBytes()),
+                new MockMultipartFile("p2", "second.png", "image/png", "second".getBytes())
+        );
+
+        String result = pictureService.uploadImages(1L, pictures);
+
+        ArgumentCaptor<Picture> captor = ArgumentCaptor.forClass(Picture.class);
+        assertEquals("pictures uploaded successfully", result);
+        verify(pictureRepository, times(2)).save(captor.capture());
+        assertTrue(captor.getAllValues().get(0).getImageDiskUrl().endsWith("-1.jpg"));
+        assertTrue(captor.getAllValues().get(1).getImageDiskUrl().endsWith("-2.png"));
+        assertEquals(reservoir, captor.getAllValues().get(0).getReservoir());
+        assertEquals(reservoir, captor.getAllValues().get(1).getReservoir());
+        deleteUploadedFile(captor.getAllValues().get(0).getImageDiskUrl());
+        deleteUploadedFile(captor.getAllValues().get(1).getImageDiskUrl());
+    }
+
+    @Test
+    void uploadImages_ShouldReturnErrorUploadPictures_WhenReadingFileBytesFails() throws Exception {
+        reservoir.setUrlName("test-reservoir-error");
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+        MultipartFile picture = org.mockito.Mockito.mock(MultipartFile.class);
+        when(picture.isEmpty()).thenReturn(false);
+        when(picture.getOriginalFilename()).thenReturn("valid.jpg");
+        when(picture.getBytes()).thenThrow(new java.io.IOException("read failed"));
+
+        String result = pictureService.uploadImages(1L, List.of(picture));
+
+        assertEquals("error upload pictures", result);
+        verify(pictureRepository, never()).save(any(Picture.class));
+        deleteDirectory(Path.of("imagesApp", "reservoirs", "test-reservoir-error"));
     }
 
     @Test
@@ -267,6 +321,23 @@ class PictureServiceImplTest {
     }
 
     @Test
+    void deleteImage_ShouldDeleteFile_WhenImagePathStartsWithImagesAppReservoirsPrefix() throws Exception {
+        picture.setImageDiskUrl("/imagesApp/reservoirs/test-reservoir/prefixed-delete.jpg");
+        Path filePath = Path.of("imagesApp", "reservoirs", "test-reservoir", "prefixed-delete.jpg");
+        Files.createDirectories(filePath.getParent());
+        Files.writeString(filePath, "content");
+
+        when(pictureRepository.findById(1L)).thenReturn(Optional.of(picture));
+        when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
+
+        String result = pictureService.deleteImage(1L, 1L);
+
+        assertEquals("Delete successful", result);
+        assertFalse(Files.exists(filePath));
+        verify(pictureRepository).delete(picture);
+    }
+
+    @Test
     void deleteImage_ShouldReturnEmptyString_WhenPictureMissing() {
         when(pictureRepository.findById(1L)).thenReturn(Optional.empty());
         when(reservoirRepository.findById(1L)).thenReturn(Optional.of(reservoir));
@@ -286,5 +357,29 @@ class PictureServiceImplTest {
 
         assertEquals("", result);
         verify(pictureRepository, never()).delete(any(Picture.class));
+    }
+
+    private static void deleteUploadedFile(String imageDiskUrl) {
+        String normalizedPath = imageDiskUrl.startsWith("/") ? imageDiskUrl.substring(1) : imageDiskUrl;
+        try {
+            Files.deleteIfExists(Path.of(normalizedPath));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void deleteDirectory(Path path) throws Exception {
+        if (!Files.exists(path)) {
+            return;
+        }
+
+        try (var files = Files.walk(path)) {
+            files.sorted(Comparator.reverseOrder())
+                    .forEach(file -> {
+                        try {
+                            Files.deleteIfExists(file);
+                        } catch (Exception ignored) {
+                        }
+                    });
+        }
     }
 }
