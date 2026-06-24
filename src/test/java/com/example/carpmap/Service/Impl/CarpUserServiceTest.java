@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
@@ -18,8 +19,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class CarpUserServiceTest {
@@ -35,30 +38,15 @@ public class CarpUserServiceTest {
     }
 
     @Test
-    void testMock() {
-        User user = new User();
-        user.setFirstName("carp");
-        user.setLastName("map");
-        user.setEmail("carpmap@online");
-        user.setUsername("carpmap");
-
-        when(mockUserRepository.findByEmail("carpmap@online"))
-                .thenReturn(Optional.of(user));
-
-        Optional<User> entity = mockUserRepository.findByEmail("carpmap@online");
-
-        User userEntity = entity.get();
-
-        Assertions.assertEquals("carp", userEntity.getFirstName());
-        Assertions.assertEquals("map", userEntity.getLastName());
-        Assertions.assertEquals("carpmap@online",userEntity.getEmail());
-        Assertions.assertEquals("carpmap", userEntity.getUsername());
-    }
-
-    @Test
     void userNotFound() {
-        Assertions.assertThrows(UsernameNotFoundException.class,
+        when(mockUserRepository.findByUsername("carpmap")).thenReturn(Optional.empty());
+
+        UsernameNotFoundException exception = Assertions.assertThrows(UsernameNotFoundException.class,
                 () -> carpUserService.loadUserByUsername("carpmap"));
+
+        Assertions.assertEquals("User carpmap not found", exception.getMessage());
+        verify(mockUserRepository).findByUsername("carpmap");
+        verify(mockUserRepository, never()).findByEmail(anyString());
     }
 
     @Test
@@ -78,6 +66,36 @@ public class CarpUserServiceTest {
 
         Assertions.assertEquals(3, userDetails.getAuthorities().size(),
                 "Error Authorities");
+    }
+
+    @Test
+    void userFound_ShouldMapRolesToSpringAuthorities() {
+        User user = createUser();
+        when(mockUserRepository.findByUsername(user.getUsername()))
+                .thenReturn(Optional.of(user));
+
+        UserDetails userDetails = carpUserService.loadUserByUsername(user.getUsername());
+
+        Set<String> authorities = userDetails.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+
+        Assertions.assertEquals(Set.of("ROLE_ADMIN", "ROLE_MODERATOR", "ROLE_USER"), authorities);
+        verify(mockUserRepository).findByUsername(user.getUsername());
+    }
+
+    @Test
+    void userFound_ShouldReturnEmptyAuthorities_WhenUserHasNoRoles() {
+        User user = createUser();
+        user.setRoles(List.of());
+        when(mockUserRepository.findByUsername(user.getUsername()))
+                .thenReturn(Optional.of(user));
+
+        UserDetails userDetails = carpUserService.loadUserByUsername(user.getUsername());
+
+        Assertions.assertTrue(userDetails.getAuthorities().isEmpty());
+        verify(mockUserRepository).findByUsername(user.getUsername());
     }
 
     private static User createUser() {
