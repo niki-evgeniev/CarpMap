@@ -1,0 +1,231 @@
+package com.example.carpmap.Controller;
+
+import com.example.carpmap.Models.DTO.DiagramInfoDTO;
+import com.example.carpmap.Models.DTO.InfoReservoirDTO;
+import com.example.carpmap.Models.DTO.Reservoirs.CountryDTO;
+import com.example.carpmap.Models.DTO.Reservoirs.FishNameDTO;
+import com.example.carpmap.Models.DTO.Reservoirs.ReservoirIDDTO;
+import com.example.carpmap.Models.DTO.Reservoirs.ReservoirPicturesDTO;
+import com.example.carpmap.Models.DTO.Reservoirs.ReservoirsAddDTO;
+import com.example.carpmap.Models.DTO.Reservoirs.ReservoirsDetailsDTO;
+import com.example.carpmap.Models.DTO.SearchDTO;
+import com.example.carpmap.Service.CountryService;
+import com.example.carpmap.Service.FishService;
+import com.example.carpmap.Service.InformationService;
+import com.example.carpmap.Service.IpAddressService;
+import com.example.carpmap.Service.PictureService;
+import com.example.carpmap.Service.ReservoirsService;
+import com.example.carpmap.Utility.GetReservoirView;
+import jakarta.servlet.http.HttpServletRequest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.servlet.ModelAndView;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class ReservoirsControllerTest {
+
+    @Mock
+    private CountryService countryService;
+
+    @Mock
+    private ReservoirsService reservoirsService;
+
+    @Mock
+    private FishService fishService;
+
+    @Mock
+    private PictureService pictureService;
+
+    @Mock
+    private GetReservoirView getReservoirView;
+
+    @Mock
+    private IpAddressService ipAddressService;
+
+    @Mock
+    private InformationService informationService;
+
+    @Mock
+    private HttpServletRequest request;
+
+    @Mock
+    private BindingResult bindingResult;
+
+    @Mock
+    private UserDetails userDetails;
+
+    @InjectMocks
+    private ReservoirsController reservoirsController;
+
+    @Test
+    void reservoirsByType_ShouldRedirectToAllReservoirs_WhenTypeIsAll() {
+        when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+
+        ModelAndView result = reservoirsController.reservoirsByType(Pageable.unpaged(), "ALL", request);
+
+        assertEquals("redirect:/reservoirs/reservoirsByType/reservoirs", result.getViewName());
+        assertEquals(HttpStatus.MOVED_PERMANENTLY, result.getStatus());
+        verify(ipAddressService).checkIpAddressAndAddToDB("127.0.0.1");
+        verify(getReservoirView, never()).getReservoirs("ALL", Pageable.unpaged(), request);
+    }
+
+    @Test
+    void reservoirsByType_ShouldDelegateToGetReservoirView_WhenTypeIsNotSpecial() {
+        ModelAndView expected = new ModelAndView("reservoirs");
+        when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+        when(getReservoirView.getReservoirs("reservoirs", Pageable.unpaged(), request)).thenReturn(expected);
+
+        ModelAndView result = reservoirsController.reservoirsByType(Pageable.unpaged(), "reservoirs", request);
+
+        assertSame(expected, result);
+        verify(ipAddressService).checkIpAddressAndAddToDB("127.0.0.1");
+        verify(getReservoirView).getReservoirs("reservoirs", Pageable.unpaged(), request);
+    }
+
+    @Test
+    void reservoirsAddGet_ShouldReturnReservoirsAddViewWithCountriesAndFishNames() {
+        List<CountryDTO> countries = List.of(new CountryDTO());
+        List<FishNameDTO> fishNames = List.of(new FishNameDTO());
+        when(countryService.getAllCountry()).thenReturn(countries);
+        when(fishService.getAllFishName()).thenReturn(fishNames);
+
+        ModelAndView result = reservoirsController.reservoirsAdd();
+
+        assertEquals("reservoirsAdd", result.getViewName());
+        assertSame(countries, result.getModel().get("allCountry"));
+        assertSame(fishNames, result.getModel().get("fishNames"));
+    }
+
+    @Test
+    void reservoirsAddPost_ShouldRedirectHome_WhenValidAndReservoirIsAdded() {
+        ReservoirsAddDTO addDTO = new ReservoirsAddDTO();
+        addDTO.setName("Test Reservoir");
+        when(reservoirsService.checkNameExisting("Test Reservoir")).thenReturn(false);
+        when(bindingResult.hasErrors()).thenReturn(false);
+        when(reservoirsService.addReservoirs(addDTO, userDetails)).thenReturn(true);
+
+        ModelAndView result = reservoirsController.reservoirsAdd(addDTO, bindingResult, userDetails);
+
+        assertEquals("redirect:/", result.getViewName());
+        verify(reservoirsService).addReservoirs(addDTO, userDetails);
+    }
+
+    @Test
+    void reservoirsAddPost_ShouldReturnForm_WhenReservoirNameExists() {
+        ReservoirsAddDTO addDTO = new ReservoirsAddDTO();
+        addDTO.setName("Existing Reservoir");
+        List<CountryDTO> countries = List.of(new CountryDTO());
+        List<FishNameDTO> fishNames = List.of(new FishNameDTO());
+        when(reservoirsService.checkNameExisting("Existing Reservoir")).thenReturn(true);
+        when(bindingResult.hasErrors()).thenReturn(false);
+        when(countryService.getAllCountry()).thenReturn(countries);
+        when(fishService.getAllFishName()).thenReturn(fishNames);
+
+        ModelAndView result = reservoirsController.reservoirsAdd(addDTO, bindingResult, userDetails);
+
+        assertEquals("reservoirsAdd", result.getViewName());
+        assertEquals(true, result.getModel().get("isExistNameOfReservoir"));
+        assertSame(countries, result.getModel().get("allCountry"));
+        assertSame(fishNames, result.getModel().get("fishNames"));
+        verify(reservoirsService, never()).addReservoirs(addDTO, userDetails);
+    }
+
+    @Test
+    void details_ShouldReturnDetailsViewWithPicturesInfoAndDiagramModel_WhenReservoirExists() {
+        ReservoirsDetailsDTO detailsDTO = new ReservoirsDetailsDTO();
+        detailsDTO.setName("Test Reservoir");
+        List<ReservoirPicturesDTO> pictures = List.of(new ReservoirPicturesDTO());
+        InfoReservoirDTO info = new InfoReservoirDTO();
+        DiagramInfoDTO firstDiagram = createDiagram(LocalDate.of(2026, 6, 1), 10.0, 20.0);
+        DiagramInfoDTO secondDiagram = createDiagram(LocalDate.of(2026, 6, 2), 50.0, 80.0);
+        List<DiagramInfoDTO> diagram = List.of(firstDiagram, secondDiagram);
+
+        when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+        when(reservoirsService.getDetailsByUrlName("test-reservoir")).thenReturn(detailsDTO);
+        when(pictureService.getAllReservoirPictureByName("Test Reservoir")).thenReturn(pictures);
+        when(informationService.getInfoReservoir("Test Reservoir")).thenReturn(info);
+        when(informationService.getDiagramInformation("Test Reservoir")).thenReturn(diagram);
+
+        ModelAndView result = reservoirsController.details("test-reservoir", request);
+
+        assertEquals("reservoirsDetails", result.getViewName());
+        assertSame(detailsDTO, result.getModel().get("details"));
+        assertSame(pictures, result.getModel().get("pictures"));
+        assertSame(info, result.getModel().get("info"));
+        assertSame(diagram, result.getModel().get("diagramInfo"));
+        assertEquals(List.of("01.06.26", "02.06.26"), result.getModel().get("labels"));
+        assertEquals("Test Reservoir", result.getModel().get("name"));
+        assertTrue(result.getModel().containsKey("pointsTotal"));
+        assertTrue(result.getModel().containsKey("pointsUseful"));
+        verify(ipAddressService).checkIpAddressAndAddToDB("127.0.0.1");
+    }
+
+    @Test
+    void details_ShouldRedirectToReservoirsByType_WhenUrlNameIsReservoirsAllAndDetailsMissing() {
+        when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+        when(reservoirsService.getDetailsByUrlName("reservoirsAll")).thenReturn(null);
+
+        ModelAndView result = reservoirsController.details("reservoirsAll", request);
+
+        assertEquals("redirect:/reservoirs/reservoirsByType/reservoirs", result.getViewName());
+        verify(reservoirsService, never()).isReservoirId("reservoirsAll");
+    }
+
+    @Test
+    void details_ShouldRedirectToCanonicalUrl_WhenUrlNameIsReservoirId() {
+        ReservoirIDDTO reservoirIDDTO = new ReservoirIDDTO();
+        reservoirIDDTO.setUrlName("canonical-url");
+        when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+        when(reservoirsService.getDetailsByUrlName("123")).thenReturn(null);
+        when(reservoirsService.isReservoirId("123")).thenReturn(reservoirIDDTO);
+
+        ModelAndView result = reservoirsController.details("123", request);
+
+        assertEquals("redirect:/reservoirs/canonical-url", result.getViewName());
+        assertEquals(HttpStatus.MOVED_PERMANENTLY, result.getStatus());
+    }
+
+    @Test
+    void details_ShouldReturnNotFoundView_WhenDetailsMissingAndUrlIsNotId() {
+        when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+        when(reservoirsService.getDetailsByUrlName("missing")).thenReturn(null);
+        when(reservoirsService.isReservoirId("missing")).thenReturn(null);
+
+        ModelAndView result = reservoirsController.details("missing", request);
+
+        assertEquals("errors/errorFindPage", result.getViewName());
+        assertEquals(HttpStatus.NOT_FOUND, result.getStatus());
+    }
+
+    @Test
+    void modelAttributes_ShouldCreateEmptyDtos() {
+        assertInstanceOf(ReservoirsAddDTO.class, reservoirsController.reservoirsAddDTO());
+        assertInstanceOf(SearchDTO.class, reservoirsController.searchDTO());
+    }
+
+    private static DiagramInfoDTO createDiagram(LocalDate date, Double totalVolume, Double usefulVolume) {
+        DiagramInfoDTO diagramInfoDTO = new DiagramInfoDTO();
+        diagramInfoDTO.setDate(date);
+        diagramInfoDTO.setTotalVolume(totalVolume);
+        diagramInfoDTO.setUsefulVolume(usefulVolume);
+        return diagramInfoDTO;
+    }
+}

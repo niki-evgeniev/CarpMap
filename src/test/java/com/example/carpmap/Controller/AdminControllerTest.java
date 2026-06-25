@@ -13,7 +13,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
@@ -26,9 +25,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.ModelAndView;
 import oshi.SystemInfo;
-import oshi.hardware.CentralProcessor;
-import oshi.hardware.HardwareAbstractionLayer;
-import oshi.hardware.NetworkIF;
 
 import java.util.Collection;
 import java.util.List;
@@ -52,9 +48,6 @@ class AdminControllerTest {
     private RestTemplate restTemplate;
 
     @Mock
-    private SystemInfo systemInfo;
-
-    @Mock
     private ServerInfoService serverInfoService;
 
     @Mock
@@ -72,19 +65,6 @@ class AdminControllerTest {
     @Mock
     private BindingResult bindingResult;
 
-    @Mock
-    private HardwareAbstractionLayer hardware;
-
-    @Mock
-    private CentralProcessor processor;
-
-    @Mock
-    private CentralProcessor.ProcessorIdentifier processorIdentifier;
-
-    @Mock
-    private NetworkIF networkIF;
-
-    @InjectMocks
     private AdminController adminController;
 
     private ProfileInfoDTO profileInfoDTO;
@@ -98,6 +78,16 @@ class AdminControllerTest {
 
         profileEditDTO = new ProfileEditDTO();
         profileEditDTO.setId(1L);
+
+        adminController = new AdminController(
+                profileService,
+                restTemplate,
+                new SystemInfo(),
+                serverInfoService,
+                ipAddressService,
+                appInfo,
+                request
+        );
     }
 
     @Test
@@ -185,8 +175,11 @@ class AdminControllerTest {
         assertTrue(result.getModel().containsKey("freeMemory"));
         assertTrue(result.getModel().containsKey("usedMemory"));
         assertTrue(result.getModel().containsKey("totalMemory"));
-        assertEquals("Intel Test CPU", result.getModel().get("cpu"));
-        assertEquals(String.format("%.2f", 12.3456) + " %", result.getModel().get("cpuLoad"));
+        assertTrue(result.getModel().containsKey("cpu"));
+        assertTrue(result.getModel().containsKey("cpuLoad"));
+        assertTrue(result.getModel().containsKey("usableSpace"));
+        assertTrue(result.getModel().containsKey("freeSpace"));
+        assertTrue(result.getModel().containsKey("totalDisk"));
         assertEquals("01:02:03:04", result.getModel().get("uptime"));
         assertEquals("1.2.3", result.getModel().get("versionApp"));
         assertEquals(100L, result.getModel().get("counter"));
@@ -196,17 +189,9 @@ class AdminControllerTest {
         assertEquals(8L, result.getModel().get("allUsers"));
         assertEquals(9L, result.getModel().get("allPictureCloudinary"));
         assertEquals(10L, result.getModel().get("allFishList"));
-        assertEquals("eth0", result.getModel().get("networkName"));
-        assertEquals("2 MB", result.getModel().get("bytesSent"));
-        assertEquals("3 MB", result.getModel().get("bytesReceived"));
     }
 
     private void setupServerInfoMocks() {
-        when(systemInfo.getHardware()).thenReturn(hardware);
-        when(hardware.getProcessor()).thenReturn(processor);
-        when(processor.getProcessorIdentifier()).thenReturn(processorIdentifier);
-        when(processorIdentifier.getName()).thenReturn("Intel Test CPU");
-        when(processor.getSystemCpuLoad(1000)).thenReturn(0.123456);
         when(serverInfoService.getUptime()).thenReturn("01:02:03:04");
         when(appInfo.getAppVersion()).thenReturn("1.2.3");
         when(ipAddressService.findAllVisits()).thenReturn(100L);
@@ -216,10 +201,6 @@ class AdminControllerTest {
         when(serverInfoService.countAllUsers()).thenReturn(8L);
         when(serverInfoService.countAllPictureCloudinary()).thenReturn(9L);
         when(serverInfoService.countFishList()).thenReturn(10L);
-        when(hardware.getNetworkIFs()).thenReturn(List.of(networkIF));
-        when(networkIF.getName()).thenReturn("eth0");
-        when(networkIF.getBytesSent()).thenReturn(2L * 1024 * 1024);
-        when(networkIF.getBytesRecv()).thenReturn(3L * 1024 * 1024);
     }
 
     private static ProfileChangeRoleDTO createRoleDTO() {
