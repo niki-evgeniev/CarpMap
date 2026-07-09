@@ -35,7 +35,8 @@ public class BannedUserInterceptor implements HandlerInterceptor {
         boolean isBanned = bannedUserService.checkIfIpAddressIsBanned(cloudflareIp);
 
         if (isBanned) {
-            View view = thymeleafViewResolver.resolveViewName("bannedUser", Locale.getDefault());
+            View view = thymeleafViewResolver.resolveViewName("bannedUser",
+                    Locale.getDefault());
             if (view != null) {
                 view.render(Map.of(), request, response);
             }
