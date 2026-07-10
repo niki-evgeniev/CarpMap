@@ -77,4 +77,14 @@ public interface IpAddressRepository extends JpaRepository<IpAddress, Long> {
     AND ip.isBanned = false""")
     void deleteOldIpsOrIpIsNull(@Param("cutoffDate") LocalDateTime cutoffDate);
 
+    @Modifying
+    @Query(value = """
+        INSERT INTO ip_address (ip_address, count_visits, is_banned, time_to_add, last_seen)
+        VALUES (:ipAddress, 1, false, CURRENT_TIMESTAMP, NULL)
+        ON DUPLICATE KEY UPDATE
+            count_visits = count_visits + 1,
+            last_seen = CURRENT_TIMESTAMP
+        """, nativeQuery = true)
+    void upsertVisitByAddress(@Param("ipAddress") String ipAddress);
+
 }

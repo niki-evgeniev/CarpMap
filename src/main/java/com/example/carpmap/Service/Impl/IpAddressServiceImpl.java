@@ -137,29 +137,34 @@ public class IpAddressServiceImpl implements IpAddressService {
 //            System.out.println("Duplicate IP caught on save: " + ipAddress);
 //        }
 //    }
+//    @Override
+//    @Transactional
+//    public synchronized void checkIpAddressAndAddToDB(String ipAddress) {
+//        LocalDateTime now = LocalDateTime.now();
+//
+//        Optional<IpAddress> foundIp = ipAddressRepository.findByAddress(ipAddress);
+//
+//        IpAddress ipAddressEntity;
+//
+//        if (foundIp.isPresent()) {
+//            ipAddressEntity = foundIp.get();
+//
+//            Long currentVisits = ipAddressEntity.getCountVisits();
+//            ipAddressEntity.setCountVisits(currentVisits == null ? 1L : currentVisits + 1L);
+//            ipAddressEntity.setLastSeen(now);
+//        } else {
+//            ipAddressEntity = new IpAddress();
+//            ipAddressEntity.setAddress(ipAddress);
+//            ipAddressEntity.setTimeToAdd(now);
+//            ipAddressEntity.setCountVisits(1L);
+//        }
+//
+//        ipAddressRepository.save(ipAddressEntity);
+//    }
     @Override
     @Transactional
-    public synchronized void checkIpAddressAndAddToDB(String ipAddress) {
-        LocalDateTime now = LocalDateTime.now();
-
-        Optional<IpAddress> foundIp = ipAddressRepository.findByAddress(ipAddress);
-
-        IpAddress ipAddressEntity;
-
-        if (foundIp.isPresent()) {
-            ipAddressEntity = foundIp.get();
-
-            Long currentVisits = ipAddressEntity.getCountVisits();
-            ipAddressEntity.setCountVisits(currentVisits == null ? 1L : currentVisits + 1L);
-            ipAddressEntity.setLastSeen(now);
-        } else {
-            ipAddressEntity = new IpAddress();
-            ipAddressEntity.setAddress(ipAddress);
-            ipAddressEntity.setTimeToAdd(now);
-            ipAddressEntity.setCountVisits(1L);
-        }
-
-        ipAddressRepository.save(ipAddressEntity);
+    public void checkIpAddressAndAddToDB(String ipAddress) {
+        ipAddressRepository.upsertVisitByAddress(ipAddress);
     }
 
     @Override
