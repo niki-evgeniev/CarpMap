@@ -212,6 +212,9 @@
                 </a></b>
             </div>
         </div>
+        <div class="container">
+            <th:block th:replace="~{fragments/advertisement}"></th:block>
+        </div>
         <div th:unless="*{iFrameMap} == null or *{iFrameMap.isEmpty()}"
              class="col-12">
             <div class="rounded">
@@ -237,7 +240,7 @@
     </div>
     <!-- Gallery Start -->
     <div th:if="${pictures != null and !pictures.isEmpty()}"
-            class="container-fluid gallery py-5 my-3">
+         class="container-fluid gallery py-5 my-3">
         <div class="mx-auto text-center mb-5"
              style="max-width: 900px;">
             <h2 class="mb-4">Галерия</h2>

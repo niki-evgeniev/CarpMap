@@ -75,6 +75,10 @@ public class FishController {
                                            HttpServletRequest request) {
         ipAddressService.checkIpAddressAndAddToDB(request.getRemoteAddr());
         FishDetailsDTO fishDetailsDTO = fishListService.getFishListDetails(urlName);
+        if(fishDetailsDTO == null){
+            return new ModelAndView(
+                    "redirect:/fish-list-type/fishing-type");
+        }
         ModelAndView modelAndView = new ModelAndView("fishDetails");
         modelAndView.addObject("fishDetailsDTO", fishDetailsDTO);
         return modelAndView;
