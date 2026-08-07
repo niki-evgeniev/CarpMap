@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.example'
-version = '4.4.91'
+version = '4.4.92'
 
 java {
     toolchain {

@@ -124,7 +124,7 @@ public class ReservoirsController {
         if (reservoirsDetailsDTO == null) {
             if (urlName.equals("reservoirsAll")) {
                 ModelAndView modelAndView1 = new ModelAndView("redirect:/reservoirs/reservoirsByType/reservoirs");
-                modelAndView.setStatus(HttpStatus.MOVED_PERMANENTLY);
+                modelAndView1.setStatus(HttpStatus.MOVED_PERMANENTLY);
                 return modelAndView1;
             }
             ReservoirIDDTO reservoirByID = reservoirsService.isReservoirId(urlName);
@@ -143,10 +143,7 @@ public class ReservoirsController {
 
         String name = reservoirsDetailsDTO.getName();
         List<ReservoirPicturesDTO> reservoirPicturesList = pictureService.getAllReservoirPictureByName(name);
-//        if (reservoirPicturesList == null) {
-//            return new ModelAndView("errors/errorFindPage");
-//
-//        }
+
         InfoReservoirDTO infoReservoirDTO = informationService.getInfoReservoir(name);
 
         List<DiagramInfoDTO> diagramInfo = informationService.getDiagramInformation(name);
