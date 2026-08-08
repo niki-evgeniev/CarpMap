@@ -79,12 +79,18 @@ public interface IpAddressRepository extends JpaRepository<IpAddress, Long> {
 
     @Modifying
     @Query(value = """
-        INSERT INTO ip_address (ip_address, count_visits, is_banned, time_to_add, last_seen)
-        VALUES (:ipAddress, 1, false, CURRENT_TIMESTAMP, NULL)
-        ON DUPLICATE KEY UPDATE
-            count_visits = count_visits + 1,
+        UPDATE ip_address
+        SET count_visits = COALESCE(count_visits, 0) + 1,
             last_seen = CURRENT_TIMESTAMP
+        WHERE ip_address = :ipAddress
         """, nativeQuery = true)
-    void upsertVisitByAddress(@Param("ipAddress") String ipAddress);
+    int updateExistingVisitByAddress(@Param("ipAddress") String ipAddress);
+
+    @Modifying
+    @Query(value = """
+        INSERT IGNORE INTO ip_address (ip_address, count_visits, is_banned, time_to_add, last_seen)
+        VALUES (:ipAddress, 1, false, CURRENT_TIMESTAMP, NULL)
+        """, nativeQuery = true)
+    int insertAddressIfMissing(@Param("ipAddress") String ipAddress);
 
 }

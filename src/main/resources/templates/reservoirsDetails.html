@@ -159,7 +159,9 @@
              class="product-title text-bold my-3 text-start"
              th:text="'Тримесечна диаграма на нивото на водата. Данните се събират в началото на първия работен ден от всяка седмица в 20:00ч.'">
         </div>
-
+        <div class="container">
+            <th:block th:replace="~{fragments/advertisement}"></th:block>
+        </div
 
         <div th:if="${diagramInfo != null  and diagramInfo.size() != 0}"
              th:object="${diagramInfo}">
@@ -212,9 +214,6 @@
                 </a></b>
             </div>
         </div>
-<!--        <div class="container">-->
-<!--            <th:block th:replace="~{fragments/advertisement}"></th:block>-->
-<!--        </div>-->
         <div th:unless="*{iFrameMap} == null or *{iFrameMap.isEmpty()}"
              class="col-12">
             <div class="rounded">

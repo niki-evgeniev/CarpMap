@@ -156,53 +156,46 @@ class IpAddressServiceImplTest {
     @Test
     void checkIpAddressAndAddToDB_NewIp_ShouldSaveIp() {
         String newIp = "192.168.0.2";
-        when(ipAddressRepository.findByAddress(newIp)).thenReturn(Optional.empty());
+        when(ipAddressRepository.updateExistingVisitByAddress(newIp)).thenReturn(0);
+        when(ipAddressRepository.insertAddressIfMissing(newIp)).thenReturn(1);
 
         ipAddressService.checkIpAddressAndAddToDB(newIp);
 
-        verify(ipAddressRepository).save(any(IpAddress.class));
+        verify(ipAddressRepository).insertAddressIfMissing(newIp);
     }
 
     @Test
     void checkIpAddressAndAddToDB_ExistingIp_ShouldIncrementCountAndSetLastSeen() {
-        when(ipAddressRepository.findByAddress("192.168.0.1")).thenReturn(Optional.of(ipAddress));
+        when(ipAddressRepository.updateExistingVisitByAddress("192.168.0.1")).thenReturn(1);
 
         ipAddressService.checkIpAddressAndAddToDB("192.168.0.1");
 
-        assertEquals(2L, ipAddress.getCountVisits());
-        assertNotNull(ipAddress.getLastSeen());
-        verify(ipAddressRepository).save(ipAddress);
+        verify(ipAddressRepository).updateExistingVisitByAddress("192.168.0.1");
+        verify(ipAddressRepository, never()).insertAddressIfMissing(anyString());
     }
 
     @Test
-    void checkIpAddressAndAddToDB_DoubleCheckBranch_ShouldIncrementCount() {
-        IpAddress newEntityWithoutId = new IpAddress();
-        newEntityWithoutId.setAddress("192.168.0.3");
-        newEntityWithoutId.setCountVisits(1L);
-
-        IpAddress existingEntity = new IpAddress();
-        existingEntity.setId(7L);
-        existingEntity.setAddress("192.168.0.3");
-        existingEntity.setCountVisits(2L);
-
-        when(ipAddressRepository.findByAddress("192.168.0.3"))
-                .thenReturn(Optional.empty())
-                .thenReturn(Optional.of(existingEntity));
+    void checkIpAddressAndAddToDB_ConcurrentInsert_ShouldIncrementCount() {
+        when(ipAddressRepository.updateExistingVisitByAddress("192.168.0.3"))
+                .thenReturn(0)
+                .thenReturn(1);
+        when(ipAddressRepository.insertAddressIfMissing("192.168.0.3")).thenReturn(0);
 
         ipAddressService.checkIpAddressAndAddToDB("192.168.0.3");
 
-        assertEquals(3L, existingEntity.getCountVisits());
-        verify(ipAddressRepository).save(existingEntity);
+        verify(ipAddressRepository, times(2)).updateExistingVisitByAddress("192.168.0.3");
+        verify(ipAddressRepository).insertAddressIfMissing("192.168.0.3");
     }
 
     @Test
-    void checkIpAddressAndAddToDB_WhenDuplicateCaught_ShouldNotThrow() {
-        when(ipAddressRepository.findByAddress("192.168.0.4")).thenReturn(Optional.empty());
-        when(ipAddressRepository.save(any(IpAddress.class))).thenThrow(new DataIntegrityViolationException("duplicate"));
+    void checkIpAddressAndAddToDB_NewIp_ShouldNotRunSecondUpdate() {
+        when(ipAddressRepository.updateExistingVisitByAddress("192.168.0.4")).thenReturn(0);
+        when(ipAddressRepository.insertAddressIfMissing("192.168.0.4")).thenReturn(1);
 
         ipAddressService.checkIpAddressAndAddToDB("192.168.0.4");
 
-        verify(ipAddressRepository).save(any(IpAddress.class));
+        verify(ipAddressRepository).updateExistingVisitByAddress("192.168.0.4");
+        verify(ipAddressRepository).insertAddressIfMissing("192.168.0.4");
     }
 
     @Test

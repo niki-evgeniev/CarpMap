@@ -97,74 +97,20 @@ public class IpAddressServiceImpl implements IpAddressService {
         }
     }
 
-    //    @Override
-//    @Transactional
-//    public void checkIpAddressAndAddToDB(String ipAddress) {
-//        StackTraceElement[] stackTrace = Thread.currentThread().getStackTrace();
-//        for (StackTraceElement element : stackTrace) {
-//            if (element.getClassName().contains("Controller")) {
-//                System.out.println("Called from Controller: " + element.getClassName() +
-//                        " -> " + element.getMethodName());
-//            }
-//        }
-//
-//        Optional<IpAddress> findIp = ipAddressRepository.findByAddress(ipAddress);
-//
-//        IpAddress ipAddressEntity = findIp.orElseGet(() -> {
-//            IpAddress newIp = new IpAddress();
-//            newIp.setAddress(ipAddress);
-//            newIp.setTimeToAdd(LocalDateTime.now());
-//            newIp.setCountVisits(1L);
-//            return newIp;
-//        });
-//
-//        if (ipAddressEntity.getId() != null) {
-//            ipAddressEntity.setCountVisits(ipAddressEntity.getCountVisits() + 1L);
-//            ipAddressEntity.setLastSeen(LocalDateTime.now());
-//        } else {
-//            Optional<IpAddress> doubleCheck = ipAddressRepository.findByAddress(ipAddress);
-//            if (doubleCheck.isPresent()) {
-//                ipAddressEntity = doubleCheck.get();
-//                ipAddressEntity.setCountVisits(ipAddressEntity.getCountVisits() + 1L);
-//                ipAddressEntity.setLastSeen(LocalDateTime.now());
-//            }
-//        }
-//
-//        try {
-//            ipAddressRepository.save(ipAddressEntity);
-//            System.out.println("Successful add ip " + ipAddress);
-//        } catch (DataIntegrityViolationException e) {
-//            System.out.println("Duplicate IP caught on save: " + ipAddress);
-//        }
-//    }
-//    @Override
-//    @Transactional
-//    public synchronized void checkIpAddressAndAddToDB(String ipAddress) {
-//        LocalDateTime now = LocalDateTime.now();
-//
-//        Optional<IpAddress> foundIp = ipAddressRepository.findByAddress(ipAddress);
-//
-//        IpAddress ipAddressEntity;
-//
-//        if (foundIp.isPresent()) {
-//            ipAddressEntity = foundIp.get();
-//
-//            Long currentVisits = ipAddressEntity.getCountVisits();
-//            ipAddressEntity.setCountVisits(currentVisits == null ? 1L : currentVisits + 1L);
-//            ipAddressEntity.setLastSeen(now);
-//        } else {
-//            ipAddressEntity = new IpAddress();
-//            ipAddressEntity.setAddress(ipAddress);
-//            ipAddressEntity.setTimeToAdd(now);
-//            ipAddressEntity.setCountVisits(1L);
-//        }
-//
-//        ipAddressRepository.save(ipAddressEntity);
-//    }
     @Override
     @Transactional
     public void checkIpAddressAndAddToDB(String ipAddress) {
-        ipAddressRepository.upsertVisitByAddress(ipAddress);
+        int updatedRows = ipAddressRepository.updateExistingVisitByAddress(ipAddress);
+
+        if (updatedRows == 0) {
+            int insertedRows = ipAddressRepository.insertAddressIfMissing(ipAddress);
+
+            // Another request may have inserted the same unique IP between the
+            // UPDATE and INSERT. In that case, count this visit on the new row.
+            if (insertedRows == 0) {
+                ipAddressRepository.updateExistingVisitByAddress(ipAddress);
+            }
+        }
     }
 
     @Override

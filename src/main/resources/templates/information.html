@@ -120,9 +120,9 @@
     </div>
 </div>
 <div class="container my-5">
+    <th:block th:each="reservoir, reservoirStat : ${infoReservoirsDetails.getContent()}">
     <div class="row mb-3 reservoir-card"
          style="border-bottom: 2px solid #e1e5eb"
-         th:each="reservoir : ${infoReservoirsDetails.getContent()}"
          th:object="${reservoir}">
         <div class="col-md-6">
             <div class="main-description px-2">
@@ -171,6 +171,10 @@
             </div>
         </div>
     </div>
+    <th:block th:if="${reservoirStat.count == 4 || reservoirStat.count == 8}">
+        <th:block th:replace="~{fragments/advertisement}"></th:block>
+    </th:block>
+    </th:block>
 </div>
 <nav th:unless="${infoReservoirsDetails.isEmpty()}"
      aria-label="Page navigation "
