@@ -6,6 +6,8 @@
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title th:text="'Язовир ' + ${details.name} + ' - Carpmap.bg'">Детайли - Carpmap.bg</title>
+    <meta name="robots"
+          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" th:href="@{https://carpmap.bg/reservoirs/{id}(id = *{details.urlName})}"/>
     <meta name="keywords" content="website"
           th:content="'язовир, информация за язовир, обем, графика на състоянието на водата, наличен обем ,места за риболов в българия, водоеми, '
@@ -161,7 +163,7 @@
         </div>
         <div class="container">
             <th:block th:replace="~{fragments/advertisement}"></th:block>
-        </div
+        </div>
 
         <div th:if="${diagramInfo != null  and diagramInfo.size() != 0}"
              th:object="${diagramInfo}">
