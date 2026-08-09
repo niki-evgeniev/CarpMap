@@ -80,7 +80,8 @@
                                 </div>
                                 <!--Modal body with image-->
                                 <div class="modal-body">
-                                    <img th:src="*{imageUrl}"/>
+                                    <img th:src="*{imageUrl}"
+                                         th:alt="'Риба ' + *{name}"/>
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn"

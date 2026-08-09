@@ -1,8 +1,7 @@
 
 <div th:fragment="autosilentBanner"
-     class="autosilent-banner-wrapper">
-    <div class="advertisement-label">Реклама</div>
-    <br>
+    class="autosilent-banner-wrapper">
+    <div class="autosilent-disclosure">Реклама</div>
     <a href="https://autosilent.bg/"
        class="autosilent-banner-link"
        target="_blank"
@@ -25,10 +24,29 @@
         /* AutoSilent.bg advertising banner */
 
     .autosilent-banner-wrapper {
+        box-sizing: border-box;
         width: 100%;
         max-width: 800px;
         margin: 1.5rem auto;
         padding: 0 12px;
+    }
+
+    .autosilent-disclosure {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        width: 100%;
+        min-height: 1rem;
+        margin-bottom: 5px;
+        color: #777;
+        font-size: 0.72rem;
+        line-height: 1;
+        text-align: right;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        visibility: visible;
+        opacity: 1;
     }
 
     .autosilent-banner-link {
@@ -80,17 +98,13 @@
             padding: 0 8px;
         }
 
+        .autosilent-disclosure {
+            min-height: 0.875rem;
+            font-size: 0.65rem;
+        }
+
         .autosilent-banner-link {
             border-radius: 8px;
         }
     }
-        .advertisement-label {
-            margin-bottom: 5px;
-            color: #777;
-            font-size: 0.72rem;
-            line-height: 1;
-            text-align: right;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-        }
 </style>
