@@ -77,6 +77,16 @@ public interface IpAddressRepository extends JpaRepository<IpAddress, Long> {
     AND ip.isBanned = false""")
     void deleteOldIpsOrIpIsNull(@Param("cutoffDate") LocalDateTime cutoffDate);
 
+    @Query(value = """
+        SELECT GET_LOCK(CONCAT('carpmap:ip:', :ipAddress), 10)
+        """, nativeQuery = true)
+    Integer acquireIpAddressLock(@Param("ipAddress") String ipAddress);
+
+    @Query(value = """
+        SELECT RELEASE_LOCK(CONCAT('carpmap:ip:', :ipAddress))
+        """, nativeQuery = true)
+    Integer releaseIpAddressLock(@Param("ipAddress") String ipAddress);
+
     @Modifying
     @Query(value = """
         UPDATE ip_address
@@ -85,12 +95,5 @@ public interface IpAddressRepository extends JpaRepository<IpAddress, Long> {
         WHERE ip_address = :ipAddress
         """, nativeQuery = true)
     int updateExistingVisitByAddress(@Param("ipAddress") String ipAddress);
-
-    @Modifying
-    @Query(value = """
-        INSERT IGNORE INTO ip_address (ip_address, count_visits, is_banned, time_to_add, last_seen)
-        VALUES (:ipAddress, 1, false, CURRENT_TIMESTAMP, NULL)
-        """, nativeQuery = true)
-    int insertAddressIfMissing(@Param("ipAddress") String ipAddress);
 
 }

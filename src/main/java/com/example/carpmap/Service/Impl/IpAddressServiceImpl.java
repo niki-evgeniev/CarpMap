@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -66,26 +67,35 @@ public class IpAddressServiceImpl implements IpAddressService {
     @Override
     @Transactional
     public void checkIpAddressWhenUserLogin(String username, String ipAddress) {
-        Optional<IpAddress> findExistingIpAddress = ipAddressRepository.findByAddress(ipAddress);
-        Optional<User> findUser = userRepository.findByUsername(username);
+        acquireIpAddressLock(ipAddress);
+        try {
+            Optional<IpAddress> findExistingIpAddress = ipAddressRepository.findByAddress(ipAddress);
+            Optional<User> findUser = userRepository.findByUsername(username);
 
-        if (findExistingIpAddress.isEmpty()) {
-            IpAddress newAddress = new IpAddress();
-            newAddress.setAddress(ipAddress);
-            newAddress.setTimeToAdd(LocalDateTime.now());
-            newAddress.setCountVisits(1L);
-            findUser.ifPresent(newAddress::setUser);
-            ipAddressRepository.save(newAddress);
-        } else if (findExistingIpAddress.get().getUser() == null) {
-            findUser.ifPresent(user ->
-                    findExistingIpAddress.get().setUser(user));
-            addView(findExistingIpAddress);
-            ipAddressRepository.save(findExistingIpAddress.get());
-        } else {
-            findUser.ifPresent(user ->
-                    findExistingIpAddress.get().setUser(user));
-            addView(findExistingIpAddress);
-            ipAddressRepository.save(findExistingIpAddress.get());
+            if (findExistingIpAddress.isEmpty()) {
+                IpAddress newAddress = new IpAddress();
+                newAddress.setAddress(ipAddress);
+                newAddress.setTimeToAdd(LocalDateTime.now());
+                newAddress.setCountVisits(1L);
+                findUser.ifPresent(newAddress::setUser);
+                ipAddressRepository.save(newAddress);
+            } else if (findExistingIpAddress.get().getUser() == null) {
+                findUser.ifPresent(user ->
+                        findExistingIpAddress.get().setUser(user));
+                addView(findExistingIpAddress);
+                ipAddressRepository.save(findExistingIpAddress.get());
+            } else {
+                findUser.ifPresent(user ->
+                        findExistingIpAddress.get().setUser(user));
+                addView(findExistingIpAddress);
+                ipAddressRepository.save(findExistingIpAddress.get());
+            }
+
+            // Flush while the advisory lock is still held. Otherwise Hibernate
+            // could delay the INSERT/UPDATE until after RELEASE_LOCK.
+            ipAddressRepository.flush();
+        } finally {
+            ipAddressRepository.releaseIpAddressLock(ipAddress);
         }
     }
 
@@ -100,16 +110,28 @@ public class IpAddressServiceImpl implements IpAddressService {
     @Override
     @Transactional
     public void checkIpAddressAndAddToDB(String ipAddress) {
-        int updatedRows = ipAddressRepository.updateExistingVisitByAddress(ipAddress);
+        acquireIpAddressLock(ipAddress);
+        try {
+            int updatedRows = ipAddressRepository.updateExistingVisitByAddress(ipAddress);
 
-        if (updatedRows == 0) {
-            int insertedRows = ipAddressRepository.insertAddressIfMissing(ipAddress);
-
-            // Another request may have inserted the same unique IP between the
-            // UPDATE and INSERT. In that case, count this visit on the new row.
-            if (insertedRows == 0) {
-                ipAddressRepository.updateExistingVisitByAddress(ipAddress);
+            if (updatedRows == 0) {
+                IpAddress newAddress = new IpAddress();
+                newAddress.setAddress(ipAddress);
+                newAddress.setTimeToAdd(LocalDateTime.now());
+                newAddress.setCountVisits(1L);
+                newAddress.setBanned(false);
+                ipAddressRepository.saveAndFlush(newAddress);
             }
+        } finally {
+            ipAddressRepository.releaseIpAddressLock(ipAddress);
+        }
+    }
+
+    private void acquireIpAddressLock(String ipAddress) {
+        Integer lockAcquired = ipAddressRepository.acquireIpAddressLock(ipAddress);
+
+        if (!Integer.valueOf(1).equals(lockAcquired)) {
+            throw new CannotAcquireLockException("Could not acquire database lock for IP address");
         }
     }
 

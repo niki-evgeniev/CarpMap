@@ -34,10 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -114,6 +112,7 @@ class IpAddressServiceImplTest {
 
     @Test
     void checkIpAddressWhenUserLogin_NewIp_ShouldSaveIpWithUser() {
+        when(ipAddressRepository.acquireIpAddressLock("192.168.0.1")).thenReturn(1);
         when(ipAddressRepository.findByAddress("192.168.0.1")).thenReturn(Optional.empty());
         when(userRepository.findByUsername("testUser")).thenReturn(Optional.of(user));
 
@@ -125,10 +124,13 @@ class IpAddressServiceImplTest {
         assertEquals(1L, captor.getValue().getCountVisits());
         assertEquals(user, captor.getValue().getUser());
         assertNotNull(captor.getValue().getTimeToAdd());
+        verify(ipAddressRepository).flush();
+        verify(ipAddressRepository).releaseIpAddressLock("192.168.0.1");
     }
 
     @Test
     void checkIpAddressWhenUserLogin_ExistingIpWithoutUser_ShouldAttachUserAndIncrementCount() {
+        when(ipAddressRepository.acquireIpAddressLock("192.168.0.1")).thenReturn(1);
         ipAddress.setUser(null);
         when(ipAddressRepository.findByAddress("192.168.0.1")).thenReturn(Optional.of(ipAddress));
         when(userRepository.findByUsername("testUser")).thenReturn(Optional.of(user));
@@ -143,6 +145,7 @@ class IpAddressServiceImplTest {
 
     @Test
     void checkIpAddressWhenUserLogin_ExistingIpWithUser_ShouldIncrementCount() {
+        when(ipAddressRepository.acquireIpAddressLock("192.168.0.1")).thenReturn(1);
         ipAddress.setUser(user);
         when(ipAddressRepository.findByAddress("192.168.0.1")).thenReturn(Optional.of(ipAddress));
         when(userRepository.findByUsername("testUser")).thenReturn(Optional.of(user));
@@ -156,46 +159,28 @@ class IpAddressServiceImplTest {
     @Test
     void checkIpAddressAndAddToDB_NewIp_ShouldSaveIp() {
         String newIp = "192.168.0.2";
+        when(ipAddressRepository.acquireIpAddressLock(newIp)).thenReturn(1);
         when(ipAddressRepository.updateExistingVisitByAddress(newIp)).thenReturn(0);
-        when(ipAddressRepository.insertAddressIfMissing(newIp)).thenReturn(1);
 
         ipAddressService.checkIpAddressAndAddToDB(newIp);
 
-        verify(ipAddressRepository).insertAddressIfMissing(newIp);
+        ArgumentCaptor<IpAddress> captor = ArgumentCaptor.forClass(IpAddress.class);
+        verify(ipAddressRepository).saveAndFlush(captor.capture());
+        assertEquals(newIp, captor.getValue().getAddress());
+        assertEquals(1L, captor.getValue().getCountVisits());
+        verify(ipAddressRepository).releaseIpAddressLock(newIp);
     }
 
     @Test
     void checkIpAddressAndAddToDB_ExistingIp_ShouldIncrementCountAndSetLastSeen() {
+        when(ipAddressRepository.acquireIpAddressLock("192.168.0.1")).thenReturn(1);
         when(ipAddressRepository.updateExistingVisitByAddress("192.168.0.1")).thenReturn(1);
 
         ipAddressService.checkIpAddressAndAddToDB("192.168.0.1");
 
         verify(ipAddressRepository).updateExistingVisitByAddress("192.168.0.1");
-        verify(ipAddressRepository, never()).insertAddressIfMissing(anyString());
-    }
-
-    @Test
-    void checkIpAddressAndAddToDB_ConcurrentInsert_ShouldIncrementCount() {
-        when(ipAddressRepository.updateExistingVisitByAddress("192.168.0.3"))
-                .thenReturn(0)
-                .thenReturn(1);
-        when(ipAddressRepository.insertAddressIfMissing("192.168.0.3")).thenReturn(0);
-
-        ipAddressService.checkIpAddressAndAddToDB("192.168.0.3");
-
-        verify(ipAddressRepository, times(2)).updateExistingVisitByAddress("192.168.0.3");
-        verify(ipAddressRepository).insertAddressIfMissing("192.168.0.3");
-    }
-
-    @Test
-    void checkIpAddressAndAddToDB_NewIp_ShouldNotRunSecondUpdate() {
-        when(ipAddressRepository.updateExistingVisitByAddress("192.168.0.4")).thenReturn(0);
-        when(ipAddressRepository.insertAddressIfMissing("192.168.0.4")).thenReturn(1);
-
-        ipAddressService.checkIpAddressAndAddToDB("192.168.0.4");
-
-        verify(ipAddressRepository).updateExistingVisitByAddress("192.168.0.4");
-        verify(ipAddressRepository).insertAddressIfMissing("192.168.0.4");
+        verify(ipAddressRepository, never()).saveAndFlush(any(IpAddress.class));
+        verify(ipAddressRepository).releaseIpAddressLock("192.168.0.1");
     }
 
     @Test
