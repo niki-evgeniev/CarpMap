@@ -180,11 +180,11 @@
     text-shadow: none
 }
 
-.navbar-light .navbar-brand h1 {
+.navbar-light .navbar-brand .navbar-title {
     color: var(--bs-white);
 }
 
-.sticky-top.navbar-light .navbar-brand h1 {
+.sticky-top.navbar-light .navbar-brand .navbar-title {
     color: var(--bs-primary);
 }
 
@@ -239,7 +239,7 @@
         background: var(--bs-white);
     }
 
-    .navbar-light .navbar-brand h1 {
+    .navbar-light .navbar-brand .navbar-title {
         color: var(--bs-primary);
     }
 
