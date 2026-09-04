@@ -14,7 +14,7 @@
           +  ${details.name}">
     <meta name="title" th:content="'Язовир ' + ${details.name}">
     <meta name="description"
-          th:content="'Открийте язовир ' + ${details.name} + '! Разгледайте наличен обем вода, карта, риболовни условия, графика на състоянието на водата налични видове риби и галерия от снимки. Планирайте своето следващо приключение тук!'">
+          th:content="'Язовир ' + ${details.name} + ' – актуален обем вода, карта, риболовни условия, видове риби и снимки. Полезна информация за вашия следващ риболов.'">
     <meta name="author" content="Nikolay">
     <meta name="robots" content="index, follow">
     <meta property="og:title" th:content="'Язовир ' + ${details.name}">
@@ -32,10 +32,90 @@
 
     <meta property="og:site_name" content="Carpmap.bg">
     <meta property="og:locale" content="bg_BG">
+
+
     <link href="/css/style3.css" rel="stylesheet">
 
     <th:block th:replace="~{fragments/head}"></th:block>
     <th:block th:replace="~{fragments/analytics}"></th:block>
+    <script type="application/ld+json" th:inline="javascript">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Reservoir",
+                    "@id": /*[[${'https://carpmap.bg/reservoirs/' + details.urlName + '#reservoir'}]]*/ "https://carpmap.bg/reservoirs/example#reservoir",
+                    "name": /*[[${'Язовир ' + details.name}]]*/ "Язовир",
+                    "url": /*[[${'https://carpmap.bg/reservoirs/' + details.urlName}]]*/ "https://carpmap.bg/reservoirs/example",
+                    "image": /*[[${'https://carpmap.bg' + details.urlImage}]]*/ "https://carpmap.bg/images/example.jpg",
+                    "description": /*[[${'Язовир ' + details.name + ' – актуален обем вода, карта, риболовни условия, видове риби и снимки.'}]]*/ "Информация за язовира.",
+                    "address": {
+                        "@type": "PostalAddress",
+                        "addressLocality": /*[[${details.city}]]*/ "България",
+                        "addressCountry": /*[[${details.country}]]*/ "България"
+                    },
+                    "elevation": /*[[${details.elevationMeters}]]*/ 0,
+                    "additionalProperty": [
+                        {
+                            "@type": "PropertyValue",
+                            "name": "Видове риба",
+                            "value": /*[[${details.fishNames}]]*/ ""
+                        },
+                        {
+                            "@type": "PropertyValue",
+                            "name": "Тип водоем",
+                            "value": /*[[${details.reservoirType.name()}]]*/ "СВОБОДЕН"
+                        }
+                    ]
+                },
+                {
+                    "@type": "WebPage",
+                    "@id": /*[[${'https://carpmap.bg/reservoirs/' + details.urlName + '#webpage'}]]*/ "https://carpmap.bg/reservoirs/example#webpage",
+                    "url": /*[[${'https://carpmap.bg/reservoirs/' + details.urlName}]]*/ "https://carpmap.bg/reservoirs/example",
+                    "name": /*[[${'Язовир ' + details.name + ' - Carpmap.bg'}]]*/ "Язовир - Carpmap.bg",
+                    "description": /*[[${'Язовир ' + details.name + ' – актуален обем вода, карта, риболовни условия, видове риби и снимки. Полезна информация за вашия следващ риболов.'}]]*/ "Информация за язовира.",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": {
+                        "@type": "WebSite",
+                        "@id": "https://carpmap.bg/#website",
+                        "url": "https://carpmap.bg/",
+                        "name": "Carpmap.bg",
+                        "inLanguage": "bg-BG"
+                    },
+                    "mainEntity": {
+                        "@id": /*[[${'https://carpmap.bg/reservoirs/' + details.urlName + '#reservoir'}]]*/ "https://carpmap.bg/reservoirs/example#reservoir"
+                    },
+                    "breadcrumb": {
+                        "@id": /*[[${'https://carpmap.bg/reservoirs/' + details.urlName + '#breadcrumb'}]]*/ "https://carpmap.bg/reservoirs/example#breadcrumb"
+                    }
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "@id": /*[[${'https://carpmap.bg/reservoirs/' + details.urlName + '#breadcrumb'}]]*/ "https://carpmap.bg/reservoirs/example#breadcrumb",
+                    "itemListElement": [
+                        {
+                            "@type": "ListItem",
+                            "position": 1,
+                            "name": "Начало",
+                            "item": "https://carpmap.bg/"
+                        },
+                        {
+                            "@type": "ListItem",
+                            "position": 2,
+                            "name": "Язовири",
+                            "item": "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs"
+                        },
+                        {
+                            "@type": "ListItem",
+                            "position": 3,
+                            "name": /*[[${'Язовир ' + details.name}]]*/ "Язовир",
+                            "item": /*[[${'https://carpmap.bg/reservoirs/' + details.urlName}]]*/ "https://carpmap.bg/reservoirs/example"
+                        }
+                    ]
+                }
+            ]
+        }
+    </script>
 </head>
 <body>
 <th:block th:replace="~{fragments/topbar}"></th:block>
@@ -157,12 +237,12 @@
              class="product-title text-bold my-3 text-start"
              th:text="'Информацията за обем на водата е от : ' + ${#temporals.format(info.addedDate, 'dd.MM.yyyy')}">
         </div>
+        <div class="container">
+            <th:block th:replace="~{fragments/advertisement}"></th:block>
+        </div>
         <div th:if="${diagramInfo != null  and diagramInfo.size() != 0}"
              class="product-title text-bold my-3 text-start"
              th:text="'Тримесечна диаграма на нивото на водата. Данните се събират в началото на първия работен ден от всяка седмица в 20:00ч.'">
-        </div>
-        <div class="container">
-            <th:block th:replace="~{fragments/advertisement}"></th:block>
         </div>
 
         <div th:if="${diagramInfo != null  and diagramInfo.size() != 0}"

@@ -37,6 +37,71 @@
     <meta property="og:locale" content="bg_BG">
     <th:block th:replace="~{fragments/head}"></th:block>
     <th:block th:replace="~{fragments/analytics}"></th:block>
+    <script type="application/ld+json" th:inline="javascript">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Taxon",
+                    "@id": /*[[${'https://carpmap.bg/fish-list-type/' + fishDetailsDTO.urlName + '#taxon'}]]*/ "https://carpmap.bg/fish-list-type/example#taxon",
+                    "name": /*[[${fishDetailsDTO.name}]]*/ "Име на рибата",
+                    "scientificName": /*[[${fishDetailsDTO.latinName}]]*/ "Латинско име",
+                    "description": /*[[${fishDetailsDTO.description}]]*/ "Информация за рибата.",
+                    "image": /*[[${'https://carpmap.bg' + fishDetailsDTO.imageUrl}]]*/ "https://carpmap.bg/images/example.jpg",
+                    "url": /*[[${'https://carpmap.bg/fish-list-type/' + fishDetailsDTO.urlName}]]*/ "https://carpmap.bg/fish-list-type/example",
+                    "mainEntityOfPage": {
+                        "@id": /*[[${'https://carpmap.bg/fish-list-type/' + fishDetailsDTO.urlName + '#webpage'}]]*/ "https://carpmap.bg/fish-list-type/example#webpage"
+                    }
+                },
+                {
+                    "@type": "WebPage",
+                    "@id": /*[[${'https://carpmap.bg/fish-list-type/' + fishDetailsDTO.urlName + '#webpage'}]]*/ "https://carpmap.bg/fish-list-type/example#webpage",
+                    "url": /*[[${'https://carpmap.bg/fish-list-type/' + fishDetailsDTO.urlName}]]*/ "https://carpmap.bg/fish-list-type/example",
+                    "name": /*[[${'Информация за рибата ' + fishDetailsDTO.name + ' - Carpmap.bg'}]]*/ "Информация за рибата - Carpmap.bg",
+                    "description": /*[[${'Всичко за рибата ' + fishDetailsDTO.name + '! Вижте снимки, местообитание, хранителни навици и други интересни факти.'}]]*/ "Информация за рибата.",
+                    "datePublished": /*[[${fishDetailsDTO.addedOnDate.toLocalDate().toString()}]]*/ "2026-01-01",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": {
+                        "@type": "WebSite",
+                        "@id": "https://carpmap.bg/#website",
+                        "url": "https://carpmap.bg/",
+                        "name": "Carpmap.bg",
+                        "inLanguage": "bg-BG"
+                    },
+                    "mainEntity": {
+                        "@id": /*[[${'https://carpmap.bg/fish-list-type/' + fishDetailsDTO.urlName + '#taxon'}]]*/ "https://carpmap.bg/fish-list-type/example#taxon"
+                    },
+                    "breadcrumb": {
+                        "@id": /*[[${'https://carpmap.bg/fish-list-type/' + fishDetailsDTO.urlName + '#breadcrumb'}]]*/ "https://carpmap.bg/fish-list-type/example#breadcrumb"
+                    }
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "@id": /*[[${'https://carpmap.bg/fish-list-type/' + fishDetailsDTO.urlName + '#breadcrumb'}]]*/ "https://carpmap.bg/fish-list-type/example#breadcrumb",
+                    "itemListElement": [
+                        {
+                            "@type": "ListItem",
+                            "position": 1,
+                            "name": "Начало",
+                            "item": "https://carpmap.bg/"
+                        },
+                        {
+                            "@type": "ListItem",
+                            "position": 2,
+                            "name": "Видове риби",
+                            "item": "https://carpmap.bg/fish-list-type/fishing-type"
+                        },
+                        {
+                            "@type": "ListItem",
+                            "position": 3,
+                            "name": /*[[${fishDetailsDTO.name}]]*/ "Име на рибата",
+                            "item": /*[[${'https://carpmap.bg/fish-list-type/' + fishDetailsDTO.urlName}]]*/ "https://carpmap.bg/fish-list-type/example"
+                        }
+                    ]
+                }
+            ]
+        }
+    </script>
 </head>
 <body>
 <th:block th:replace="~{fragments/topbar}"></th:block>

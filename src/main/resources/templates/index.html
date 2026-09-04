@@ -33,6 +33,42 @@
     <meta property="og:locale" content="bg_BG">
     <th:block th:replace="~{fragments/head}"></th:block>
     <th:block th:replace="~{fragments/analytics}"></th:block>
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "WebSite",
+                    "@id": "https://carpmap.bg/#website",
+                    "url": "https://carpmap.bg/",
+                    "name": "Carpmap.bg",
+                    "description": "Информация за язовири, водоеми и видове риби в България.",
+                    "inLanguage": "bg-BG"
+                },
+                {
+                    "@type": "WebPage",
+                    "@id": "https://carpmap.bg/#webpage",
+                    "url": "https://carpmap.bg/",
+                    "name": "Язовирите в България - Carpmap.bg",
+                    "description": "Информация за всички язовири и водоеми в България, видовете риба, местоположението и снимките им.",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": {
+                        "@id": "https://carpmap.bg/#website"
+                    },
+                    "primaryImageOfPage": {
+                        "@id": "https://carpmap.bg/#primaryimage"
+                    }
+                },
+                {
+                    "@type": "ImageObject",
+                    "@id": "https://carpmap.bg/#primaryimage",
+                    "url": "https://carpmap.bg/images/seo/vpu9kh8vrmrwhpr8wi2x.jpg",
+                    "contentUrl": "https://carpmap.bg/images/seo/vpu9kh8vrmrwhpr8wi2x.jpg",
+                    "caption": "Язовирите и водоемите в България"
+                }
+            ]
+        }
+    </script>
 </head>
 <th:block th:replace="~{fragments/topbar}"></th:block>
 <th:block th:replace="~{fragments/navbar}"></th:block>
