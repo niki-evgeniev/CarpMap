@@ -30,6 +30,71 @@
     <meta property="og:locale" content="bg_BG">
     <th:block th:replace="~{fragments/head}"></th:block>
     <th:block th:replace="~{fragments/analytics}"></th:block>
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "ContactPage",
+                    "@id": "https://carpmap.bg/contact#webpage",
+                    "url": "https://carpmap.bg/contact",
+                    "name": "Контакти - CarpMap.bg",
+                    "description": "Контакти с екипа на CarpMap.bg.",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": { "@id": "https://carpmap.bg/#website" },
+                    "about": { "@id": "https://carpmap.bg/#organization" },
+                    "mainEntity": { "@id": "https://carpmap.bg/#organization" },
+                    "primaryImageOfPage": { "@id": "https://carpmap.bg/contact#primaryimage" },
+                    "breadcrumb": { "@id": "https://carpmap.bg/contact#breadcrumb" }
+                },
+                {
+                    "@type": "Organization",
+                    "@id": "https://carpmap.bg/#organization",
+                    "name": "CarpMap.bg",
+                    "alternateName": "Carpoholics Team",
+                    "url": "https://carpmap.bg/",
+                    "email": "info@carpmap.bg",
+                    "telephone": ["+359899287088", "+359899524251"],
+                    "address": {
+                        "@type": "PostalAddress",
+                        "addressLocality": "Горна Оряховица",
+                        "addressCountry": "BG"
+                    },
+                    "contactPoint": {
+                        "@type": "ContactPoint",
+                        "contactType": "customer support",
+                        "email": "info@carpmap.bg",
+                        "telephone": "+359899287088",
+                        "availableLanguage": "Bulgarian",
+                        "areaServed": "BG"
+                    }
+                },
+                {
+                    "@type": "ImageObject",
+                    "@id": "https://carpmap.bg/contact#primaryimage",
+                    "url": "https://carpmap.bg/images/seo/iuwtmtr9h1zxdvulcd8o.jpg",
+                    "contentUrl": "https://carpmap.bg/images/seo/iuwtmtr9h1zxdvulcd8o.jpg",
+                    "caption": "Контакти с CarpMap.bg"
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "@id": "https://carpmap.bg/contact#breadcrumb",
+                    "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "Начало", "item": "https://carpmap.bg/" },
+                        { "@type": "ListItem", "position": 2, "name": "Контакти", "item": "https://carpmap.bg/contact" }
+                    ]
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://carpmap.bg/#website",
+                    "url": "https://carpmap.bg/",
+                    "name": "CarpMap.bg",
+                    "inLanguage": "bg-BG",
+                    "publisher": { "@id": "https://carpmap.bg/#organization" }
+                }
+            ]
+        }
+    </script>
 
 </head>
 

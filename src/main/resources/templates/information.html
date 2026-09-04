@@ -36,6 +36,91 @@
 
     <th:block th:replace="~{fragments/head}"></th:block>
     <th:block th:replace="~{fragments/analytics}"></th:block>
+    <script type="application/ld+json" th:inline="javascript">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "CollectionPage",
+                    "@id": "https://carpmap.bg/info#webpage",
+                    "url": "https://carpmap.bg/info",
+                    "name": "Състояние и нива на водата в язовирите - CarpMap.bg",
+                    "description": "Актуален списък на язовирите с данни за наличен, максимален и санитарен обем на водата.",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": { "@id": "https://carpmap.bg/#website" },
+                    "mainEntity": { "@id": "https://carpmap.bg/info#dataset" },
+                    "primaryImageOfPage": { "@id": "https://carpmap.bg/info#primaryimage" },
+                    "breadcrumb": { "@id": "https://carpmap.bg/info#breadcrumb" }
+                },
+                {
+                    "@type": "Dataset",
+                    "@id": "https://carpmap.bg/info#dataset",
+                    "name": "Състояние и нива на водата в язовирите в България",
+                    "description": "Данни за максимален, наличен и санитарен обем на язовирите в България.",
+                    "url": "https://carpmap.bg/info",
+                    "inLanguage": "bg-BG",
+                    "spatialCoverage": {
+                        "@type": "Country",
+                        "name": "България"
+                    },
+                    "creator": {
+                        "@type": "Organization",
+                        "name": "Министерство на околната среда и водите"
+                    },
+                    "publisher": { "@id": "https://carpmap.bg/#organization" },
+                    "variableMeasured": ["Максимален обем", "Наличен полезен обем", "Санитарен обем", "Процент на запълване", "Приток", "Разход"],
+                    "hasPart": [
+                        /*[# th:each="reservoir, stat : ${infoReservoirsDetails.content}"]*/
+                        {
+                            "@type": "Dataset",
+                            "@id": /*[[${'https://carpmap.bg/info#reservoir-' + reservoir.uuid}]]*/ "https://carpmap.bg/info#reservoir-example",
+                            "name": /*[[${'Ниво и обем на язовир ' + reservoir.name}]]*/ "Ниво и обем на язовир",
+                            "dateModified": /*[[${reservoir.addedDate}]]*/ "2026-01-01",
+                            "image": /*[[${#strings.startsWith(reservoir.mainUrlImage, 'http') ? reservoir.mainUrlImage : 'https://carpmap.bg' + reservoir.mainUrlImage}]]*/ "https://carpmap.bg/images/seo/p39fszwndstrcyovmpxk.jpg",
+                            "variableMeasured": [
+                                { "@type": "PropertyValue", "name": "Максимален обем", "value": /*[[${reservoir.totalVolume}]]*/ 0, "unitText": "млн. м³" },
+                                { "@type": "PropertyValue", "name": "Наличен полезен обем", "value": /*[[${reservoir.availableVolume}]]*/ 0, "unitText": "млн. м³" },
+                                { "@type": "PropertyValue", "name": "Санитарен обем", "value": /*[[${reservoir.minimumFlowVolume}]]*/ 0, "unitText": "млн. м³" },
+                                { "@type": "PropertyValue", "name": "Запълване", "value": /*[[${reservoir.fillPercentage}]]*/ 0, "unitText": "%" },
+                                { "@type": "PropertyValue", "name": "Приток", "value": /*[[${reservoir.inflow_m3s}]]*/ 0, "unitText": "м³/сек" },
+                                { "@type": "PropertyValue", "name": "Разход", "value": /*[[${reservoir.outflow_m3s}]]*/ 0, "unitText": "м³/сек" }
+                            ]
+                        }/*[# th:unless="${stat.last}"]*/,/*[/]*/
+                        /*[/]*/
+                    ]
+                },
+                {
+                    "@type": "ImageObject",
+                    "@id": "https://carpmap.bg/info#primaryimage",
+                    "url": "https://carpmap.bg/images/seo/p39fszwndstrcyovmpxk.jpg",
+                    "contentUrl": "https://carpmap.bg/images/seo/p39fszwndstrcyovmpxk.jpg",
+                    "caption": "Състояние и нива на водата в язовирите в България"
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "@id": "https://carpmap.bg/info#breadcrumb",
+                    "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "Начало", "item": "https://carpmap.bg/" },
+                        { "@type": "ListItem", "position": 2, "name": "Нива на язовирите", "item": "https://carpmap.bg/info" }
+                    ]
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://carpmap.bg/#website",
+                    "url": "https://carpmap.bg/",
+                    "name": "CarpMap.bg",
+                    "inLanguage": "bg-BG",
+                    "publisher": { "@id": "https://carpmap.bg/#organization" }
+                },
+                {
+                    "@type": "Organization",
+                    "@id": "https://carpmap.bg/#organization",
+                    "name": "CarpMap.bg",
+                    "url": "https://carpmap.bg/"
+                }
+            ]
+        }
+    </script>
 </head>
 <body>
 <th:block th:replace="~{fragments/topbar}"></th:block>

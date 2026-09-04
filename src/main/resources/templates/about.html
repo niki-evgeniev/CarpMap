@@ -29,6 +29,107 @@
     <meta property="og:locale" content="bg_BG">
     <th:block th:replace="~{fragments/head}"></th:block>
     <th:block th:replace="~{fragments/analytics}"></th:block>
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "AboutPage",
+                    "@id": "https://carpmap.bg/about#webpage",
+                    "url": "https://carpmap.bg/about",
+                    "name": "За нас - CarpMap.bg",
+                    "description": "Информация за CarpMap.bg, Carpoholics Team, историята на проекта и неговата мисия.",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": {
+                        "@id": "https://carpmap.bg/#website"
+                    },
+                    "about": {
+                        "@id": "https://carpmap.bg/#organization"
+                    },
+                    "mainEntity": {
+                        "@id": "https://carpmap.bg/#organization"
+                    },
+                    "primaryImageOfPage": {
+                        "@id": "https://carpmap.bg/about#primaryimage"
+                    },
+                    "breadcrumb": {
+                        "@id": "https://carpmap.bg/about#breadcrumb"
+                    }
+                },
+                {
+                    "@type": "Organization",
+                    "@id": "https://carpmap.bg/#organization",
+                    "name": "CarpMap.bg",
+                    "alternateName": "Carpoholics Team",
+                    "url": "https://carpmap.bg/",
+                    "foundingDate": "2015",
+                    "description": "Онлайн платформа с карта и подробна информация за язовири, риболовни места и условия за риболов в България.",
+                    "image": {
+                        "@id": "https://carpmap.bg/about#primaryimage"
+                    },
+                    "member": [
+                        {
+                            "@type": "Person",
+                            "name": "Anton Ivanov",
+                            "jobTitle": "Co-Founder",
+                            "sameAs": "https://www.facebook.com/profile.php?id=100000373345865"
+                        },
+                        {
+                            "@type": "Person",
+                            "name": "Nikolay Ivanov",
+                            "jobTitle": "Founder & Developer",
+                            "sameAs": [
+                                "https://www.facebook.com/Psyhopath/",
+                                "https://www.instagram.com/maddeniggaz/"
+                            ]
+                        },
+                        {
+                            "@type": "Person",
+                            "name": "Hristina Hristova",
+                            "jobTitle": "Content Manager",
+                            "sameAs": "https://www.facebook.com/profile.php?id=100003272222702"
+                        }
+                    ]
+                },
+                {
+                    "@type": "ImageObject",
+                    "@id": "https://carpmap.bg/about#primaryimage",
+                    "url": "https://carpmap.bg/images/seo/vg3rri1sgcscizpy1wia.jpg",
+                    "contentUrl": "https://carpmap.bg/images/seo/vg3rri1sgcscizpy1wia.jpg",
+                    "caption": "Carpoholics Team – екипът зад CarpMap.bg"
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "@id": "https://carpmap.bg/about#breadcrumb",
+                    "itemListElement": [
+                        {
+                            "@type": "ListItem",
+                            "position": 1,
+                            "name": "Начало",
+                            "item": "https://carpmap.bg/"
+                        },
+                        {
+                            "@type": "ListItem",
+                            "position": 2,
+                            "name": "За нас",
+                            "item": "https://carpmap.bg/about"
+                        }
+                    ]
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://carpmap.bg/#website",
+                    "url": "https://carpmap.bg/",
+                    "name": "CarpMap.bg",
+                    "description": "Информация за язовири, водоеми и видове риби в България.",
+                    "inLanguage": "bg-BG",
+                    "publisher": {
+                        "@id": "https://carpmap.bg/#organization"
+                    }
+                }
+            ]
+        }
+    </script>
 </head>
 <body>
 

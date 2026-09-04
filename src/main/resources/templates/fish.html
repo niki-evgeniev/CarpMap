@@ -37,6 +37,70 @@
 
     <th:block th:replace="~{fragments/head}"></th:block>
     <th:block th:replace="~{fragments/analytics}"></th:block>
+    <script type="application/ld+json" th:inline="javascript">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "CollectionPage",
+                    "@id": "https://carpmap.bg/fish-list-type/fishing-type#webpage",
+                    "url": "https://carpmap.bg/fish-list-type/fishing-type",
+                    "name": "Видове риби в България - CarpMap.bg",
+                    "description": "Списък със снимки и информация за видовете риби, срещани в България.",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": { "@id": "https://carpmap.bg/#website" },
+                    "mainEntity": { "@id": "https://carpmap.bg/fish-list-type/fishing-type#itemlist" },
+                    "primaryImageOfPage": { "@id": "https://carpmap.bg/fish-list-type/fishing-type#primaryimage" },
+                    "breadcrumb": { "@id": "https://carpmap.bg/fish-list-type/fishing-type#breadcrumb" }
+                },
+                {
+                    "@type": "ItemList",
+                    "@id": "https://carpmap.bg/fish-list-type/fishing-type#itemlist",
+                    "name": "Видове риби в България",
+                    "numberOfItems": /*[[${allFishList.numberOfElements}]]*/ 0,
+                    "itemListElement": [
+                        /*[# th:each="fish, stat : ${allFishList.content}"]*/
+                        {
+                            "@type": "ListItem",
+                            "position": /*[[${stat.count}]]*/ 1,
+                            "item": {
+                                "@type": "Taxon",
+                                "@id": /*[[${'https://carpmap.bg/fish-list-type/' + fish.urlName + '#taxon'}]]*/ "https://carpmap.bg/fish-list-type/example#taxon",
+                                "url": /*[[${'https://carpmap.bg/fish-list-type/' + fish.urlName}]]*/ "https://carpmap.bg/fish-list-type/example",
+                                "name": /*[[${fish.name}]]*/ "Име на рибата",
+                                "scientificName": /*[[${fish.latinName}]]*/ "Научно име",
+                                "description": /*[[${fish.description}]]*/ "Описание на рибата",
+                                "image": /*[[${#strings.startsWith(fish.imageUrl, 'http') ? fish.imageUrl : 'https://carpmap.bg' + fish.imageUrl}]]*/ "https://carpmap.bg/imagesApp/fishList/niki.evgeniev/064dde06-7607-4dfa-8c78-169a7f2372ae.jpg"
+                            }
+                        }/*[# th:unless="${stat.last}"]*/,/*[/]*/
+                        /*[/]*/
+                    ]
+                },
+                {
+                    "@type": "ImageObject",
+                    "@id": "https://carpmap.bg/fish-list-type/fishing-type#primaryimage",
+                    "url": "https://carpmap.bg/imagesApp/fishList/niki.evgeniev/064dde06-7607-4dfa-8c78-169a7f2372ae.jpg",
+                    "contentUrl": "https://carpmap.bg/imagesApp/fishList/niki.evgeniev/064dde06-7607-4dfa-8c78-169a7f2372ae.jpg",
+                    "caption": "Видове риби в България"
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "@id": "https://carpmap.bg/fish-list-type/fishing-type#breadcrumb",
+                    "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "Начало", "item": "https://carpmap.bg/" },
+                        { "@type": "ListItem", "position": 2, "name": "Видове риби", "item": "https://carpmap.bg/fish-list-type/fishing-type" }
+                    ]
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://carpmap.bg/#website",
+                    "url": "https://carpmap.bg/",
+                    "name": "CarpMap.bg",
+                    "inLanguage": "bg-BG"
+                }
+            ]
+        }
+    </script>
 </head>
 <body>
 <th:block th:replace="~{fragments/topbar}"></th:block>

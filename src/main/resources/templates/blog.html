@@ -31,7 +31,113 @@
     <meta property="og:locale" content="bg_BG">
     <th:block th:replace="~{fragments/head}"></th:block>
     <th:block th:replace="~{fragments/analytics}"></th:block>
-
+    <script type="application/ld+json" th:inline="javascript">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Blog",
+                    "@id": "https://carpmap.bg/blog#blog",
+                    "url": "https://carpmap.bg/blog",
+                    "name": "Блог - CarpMap.bg",
+                    "description": "Риболовни излети на Carpoholics Team с информация за монтажи, места, стръв и улов.",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": {
+                        "@id": "https://carpmap.bg/#website"
+                    },
+                    "publisher": {
+                        "@id": "https://carpmap.bg/#organization"
+                    },
+                    "blogPost": [
+                        /*[# th:each="blog, stat : ${blogsDetails}"]*/
+                        {
+                            "@type": "BlogPosting",
+                            "@id": /*[[${'https://carpmap.bg/blog#post-' + blog.id}]]*/ "https://carpmap.bg/blog#post-example",
+                            "headline": /*[[${blog.titleBlog}]]*/ "Заглавие на публикацията",
+                            "description": /*[[${blog.description}]]*/ "Описание на публикацията",
+                            "image": /*[[${#strings.startsWith(blog.urlImage, 'http') ? blog.urlImage : 'https://carpmap.bg' + blog.urlImage}]]*/ "https://carpmap.bg/images/seo/apflstxyrmvayqmm3d4d.jpg",
+                            "url": /*[[${blog.urlVideo}]]*/ "https://carpmap.bg/blog",
+                            "datePublished": /*[[${blog.dateAdded}]]*/ "2026-01-01",
+                            "dateModified": /*[[${blog.dateModified != null ? blog.dateModified : blog.dateAdded}]]*/ "2026-01-01",
+                            "author": {
+                                "@type": "Person",
+                                "name": /*[[${blog.authorName}]]*/ "Carpoholics Team"
+                            },
+                            "publisher": {
+                                "@id": "https://carpmap.bg/#organization"
+                            },
+                            "isPartOf": {
+                                "@id": "https://carpmap.bg/blog#blog"
+                            }
+                        }/*[# th:unless="${stat.last}"]*/,/*[/]*/
+                        /*[/]*/
+                    ]
+                },
+                {
+                    "@type": "CollectionPage",
+                    "@id": "https://carpmap.bg/blog#webpage",
+                    "url": "https://carpmap.bg/blog",
+                    "name": "Блог - CarpMap.bg",
+                    "description": "Риболовни излети на Carpoholics Team с информация за монтажи, места, стръв и улов.",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": {
+                        "@id": "https://carpmap.bg/#website"
+                    },
+                    "mainEntity": {
+                        "@id": "https://carpmap.bg/blog#blog"
+                    },
+                    "primaryImageOfPage": {
+                        "@id": "https://carpmap.bg/blog#primaryimage"
+                    },
+                    "breadcrumb": {
+                        "@id": "https://carpmap.bg/blog#breadcrumb"
+                    }
+                },
+                {
+                    "@type": "ImageObject",
+                    "@id": "https://carpmap.bg/blog#primaryimage",
+                    "url": "https://carpmap.bg/images/seo/apflstxyrmvayqmm3d4d.jpg",
+                    "contentUrl": "https://carpmap.bg/images/seo/apflstxyrmvayqmm3d4d.jpg",
+                    "caption": "Риболовният блог на Carpoholics Team"
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "@id": "https://carpmap.bg/blog#breadcrumb",
+                    "itemListElement": [
+                        {
+                            "@type": "ListItem",
+                            "position": 1,
+                            "name": "Начало",
+                            "item": "https://carpmap.bg/"
+                        },
+                        {
+                            "@type": "ListItem",
+                            "position": 2,
+                            "name": "Блог",
+                            "item": "https://carpmap.bg/blog"
+                        }
+                    ]
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://carpmap.bg/#website",
+                    "url": "https://carpmap.bg/",
+                    "name": "CarpMap.bg",
+                    "inLanguage": "bg-BG",
+                    "publisher": {
+                        "@id": "https://carpmap.bg/#organization"
+                    }
+                },
+                {
+                    "@type": "Organization",
+                    "@id": "https://carpmap.bg/#organization",
+                    "name": "CarpMap.bg",
+                    "alternateName": "Carpoholics Team",
+                    "url": "https://carpmap.bg/"
+                }
+            ]
+        }
+    </script>
 
 </head>
 <body>

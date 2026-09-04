@@ -35,6 +35,83 @@
     <th:block th:replace="~{fragments/head}"></th:block>
     <th:block th:replace="~{fragments/facebook}"></th:block>
     <th:block th:replace="~{fragments/analytics}"></th:block>
+    <script type="application/ld+json" th:inline="javascript">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "CollectionPage",
+                    "@id": /*[[${'https://carpmap.bg/reservoirs/reservoirsByType/' + type + '#webpage'}]]*/ "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs#webpage",
+                    "url": /*[[${'https://carpmap.bg/reservoirs/reservoirsByType/' + type}]]*/ "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs",
+                    "name": /*[[${'Язовири и водоеми в България - ' + type + ' | CarpMap.bg'}]]*/ "Язовири и водоеми в България - CarpMap.bg",
+                    "description": "Каталог на язовири и водоеми в България със снимки, видове риба, местоположение и условия за риболов.",
+                    "inLanguage": "bg-BG",
+                    "isPartOf": { "@id": "https://carpmap.bg/#website" },
+                    "mainEntity": { "@id": /*[[${'https://carpmap.bg/reservoirs/reservoirsByType/' + type + '#itemlist'}]]*/ "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs#itemlist" },
+                    "primaryImageOfPage": { "@id": "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs#primaryimage" },
+                    "breadcrumb": { "@id": /*[[${'https://carpmap.bg/reservoirs/reservoirsByType/' + type + '#breadcrumb'}]]*/ "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs#breadcrumb" }
+                },
+                {
+                    "@type": "ItemList",
+                    "@id": /*[[${'https://carpmap.bg/reservoirs/reservoirsByType/' + type + '#itemlist'}]]*/ "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs#itemlist",
+                    "name": /*[[${'Язовири и водоеми – ' + type}]]*/ "Язовири и водоеми",
+                    "numberOfItems": /*[[${allReservoir.numberOfElements}]]*/ 0,
+                    "itemListElement": [
+                        /*[# th:each="reservoir, stat : ${allReservoir.content}"]*/
+                        {
+                            "@type": "ListItem",
+                            "position": /*[[${stat.count}]]*/ 1,
+                            "item": {
+                                "@type": "Reservoir",
+                                "@id": /*[[${'https://carpmap.bg/reservoirs/' + reservoir.urlName + '#reservoir'}]]*/ "https://carpmap.bg/reservoirs/example#reservoir",
+                                "url": /*[[${'https://carpmap.bg/reservoirs/' + reservoir.urlName}]]*/ "https://carpmap.bg/reservoirs/example",
+                                "name": /*[[${'Язовир ' + reservoir.name}]]*/ "Язовир",
+                                "description": /*[[${reservoir.description != null ? reservoir.description : reservoir.information}]]*/ "Информация за язовира",
+                                "image": /*[[${#strings.startsWith(reservoir.urlImage, 'http') ? reservoir.urlImage : 'https://carpmap.bg' + reservoir.urlImage}]]*/ "https://carpmap.bg/images/seo/p39fszwndstrcyovmpxk.jpg",
+                                "address": {
+                                    "@type": "PostalAddress",
+                                    "addressLocality": /*[[${reservoir.city}]]*/ "България",
+                                    "addressCountry": /*[[${reservoir.countryCode}]]*/ "BG"
+                                },
+                                "additionalProperty": [
+                                    { "@type": "PropertyValue", "name": "Тип водоем", "value": /*[[${reservoir.reservoirType}]]*/ "СВОБОДЕН" },
+                                    { "@type": "PropertyValue", "name": "Посещения", "value": /*[[${reservoir.countVisitors}]]*/ "0" }
+                                ]
+                            }
+                        }/*[# th:unless="${stat.last}"]*/,/*[/]*/
+                        /*[/]*/
+                    ]
+                },
+                {
+                    "@type": "ImageObject",
+                    "@id": "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs#primaryimage",
+                    "url": "https://carpmap.bg/images/seo/p39fszwndstrcyovmpxk.jpg",
+                    "contentUrl": "https://carpmap.bg/images/seo/p39fszwndstrcyovmpxk.jpg",
+                    "caption": "Язовири и водоеми в България"
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "@id": /*[[${'https://carpmap.bg/reservoirs/reservoirsByType/' + type + '#breadcrumb'}]]*/ "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs#breadcrumb",
+                    "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "Начало", "item": "https://carpmap.bg/" },
+                        {
+                            "@type": "ListItem",
+                            "position": 2,
+                            "name": /*[[${'Язовири – ' + type}]]*/ "Язовири",
+                            "item": /*[[${'https://carpmap.bg/reservoirs/reservoirsByType/' + type}]]*/ "https://carpmap.bg/reservoirs/reservoirsByType/reservoirs"
+                        }
+                    ]
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://carpmap.bg/#website",
+                    "url": "https://carpmap.bg/",
+                    "name": "CarpMap.bg",
+                    "inLanguage": "bg-BG"
+                }
+            ]
+        }
+    </script>
 </head>
 <body>
 <th:block th:replace="~{fragments/topbar}"></th:block>
