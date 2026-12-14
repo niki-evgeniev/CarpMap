@@ -75,6 +75,7 @@
                             "@type": "Dataset",
                             "@id": /*[[${'https://carpmap.bg/info#reservoir-' + reservoir.uuid}]]*/ "https://carpmap.bg/info#reservoir-example",
                             "name": /*[[${'Ниво и обем на язовир ' + reservoir.name}]]*/ "Ниво и обем на язовир",
+                            "description": /*[[${'Актуални данни за нивото и обема на язовир ' + reservoir.name + ', включително максимален обем, наличен полезен обем, санитарен обем, процент на запълване, приток и разход.'}]]*/ "Актуални данни за нивото и обема на язовира.",
                             "dateModified": /*[[${reservoir.addedDate}]]*/ "2026-01-01",
                             "image": /*[[${#strings.startsWith(reservoir.mainUrlImage, 'http') ? reservoir.mainUrlImage : 'https://carpmap.bg' + reservoir.mainUrlImage}]]*/ "https://carpmap.bg/images/seo/p39fszwndstrcyovmpxk.jpg",
                             "variableMeasured": [

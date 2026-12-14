@@ -137,6 +137,7 @@ public class SecurityConfiguration {
                 // SEO and public files
                 .requestMatchers(
                         "/robots.txt",
+                        "/llms.txt",
                         "/sitemap.xml",
                         "/videoApp/**",
                         "/imagesApp/**"
