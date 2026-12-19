@@ -29,6 +29,8 @@ import java.util.List;
 @RequestMapping("/reservoirs/")
 public class ReservoirsController {
 
+    private static final List<Integer> DIAGRAM_PERIODS = List.of(3, 6, 12, 16);
+
     private final CountryService countryService;
     private final ReservoirsService reservoirsService;
     private final FishService fishService;
@@ -116,9 +118,14 @@ public class ReservoirsController {
 
     @GetMapping("{urlName}")
     public ModelAndView details(@PathVariable("urlName") String urlName,
-                                HttpServletRequest request) {
-        ipAddressService.checkIpAddressAndAddToDB(request.getRemoteAddr());
-        ModelAndView modelAndView = new ModelAndView("reservoirsDetails");
+                                HttpServletRequest request,
+                                @RequestParam(name = "months", defaultValue = "3") int months,
+                                @RequestParam(name = "diagramOnly", defaultValue = "false") boolean diagramOnly) {
+        if (!diagramOnly) {
+            ipAddressService.checkIpAddressAndAddToDB(request.getRemoteAddr());
+        }
+        ModelAndView modelAndView = new ModelAndView(
+                diagramOnly ? "reservoirsDetails :: waterLevelDiagram" : "reservoirsDetails");
         ReservoirsDetailsDTO reservoirsDetailsDTO = reservoirsService.getDetailsByUrlName(urlName);
 
         if (reservoirsDetailsDTO == null) {
@@ -142,11 +149,11 @@ public class ReservoirsController {
         }
 
         String name = reservoirsDetailsDTO.getName();
-        List<ReservoirPicturesDTO> reservoirPicturesList = pictureService.getAllReservoirPictureByName(name);
-
-        InfoReservoirDTO infoReservoirDTO = informationService.getInfoReservoir(name);
-
-        List<DiagramInfoDTO> diagramInfo = informationService.getDiagramInformation(name);
+        int diagramMonths = DIAGRAM_PERIODS.contains(months) ? months : 3;
+        modelAndView.addObject("diagramMonths", diagramMonths);
+        modelAndView.addObject("diagramPeriods", DIAGRAM_PERIODS);
+        modelAndView.addObject("diagramUrlName", urlName);
+        List<DiagramInfoDTO> diagramInfo = informationService.getDiagramInformation(name, diagramMonths);
 
         if (diagramInfo != null) {
             int W = 720, H = 280, padL = 40, padR = 50, padT = 20, padB = 36;
@@ -174,9 +181,13 @@ public class ReservoirsController {
             modelAndView.addObject("padB", padB);
         }
 
+        if (diagramOnly) {
+            return modelAndView;
+        }
+
         modelAndView.addObject("details", reservoirsDetailsDTO);
-        modelAndView.addObject("pictures", reservoirPicturesList);
-        modelAndView.addObject("info", infoReservoirDTO);
+        modelAndView.addObject("pictures", pictureService.getAllReservoirPictureByName(name));
+        modelAndView.addObject("info", informationService.getInfoReservoir(name));
         return modelAndView;
 
     }

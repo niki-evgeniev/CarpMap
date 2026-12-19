@@ -24,7 +24,7 @@
         <polyline class="line-useful" th:attr="points=${pointsUseful}"></polyline>
 
         <g th:with="n=${#lists.size(diagramInfo)},
-                step=${(W - padL - padR) / (n - 1.0)},
+                step=${n > 1 ? (W - padL - padR) / (n - 1.0) : 0},
                 height=${H - padT - padB}">
 
             <g th:each="p, iStat : ${diagramInfo}">
@@ -45,7 +45,7 @@
         </g>
         <g class="xlabels"
            th:with="n=${#lists.size(labels)},
-                step=${(W - padL - padR) / (n - 1.0)}">
+                step=${n > 1 ? (W - padL - padR) / (n - 1.0) : 0}">
             <text class="xlabel"
                   th:each="lbl, iStat : ${labels}"
                   text-anchor="middle"

@@ -2044,6 +2044,51 @@ body > main > div.container-fluid.packages.py-5 {
     color: #0072ff;
 }
 
+.chip.inflow.diagram-period {
+    min-height: 36px;
+    justify-content: center;
+    padding: 5px 13px;
+    color: #174570;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.chip.inflow.diagram-period:hover {
+    background: #e4f0ff;
+    border-color: #a9cdf7;
+}
+
+.chip.inflow.diagram-period[aria-current="true"] {
+    background: #d6e8ff;
+    border-color: #79ade8;
+    color: #123d67;
+}
+
+.chip.inflow.diagram-period:focus-visible {
+    outline: 2px solid #176ac4;
+    outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+    .flow-row.diagram-periods {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 210px;
+        margin-inline: auto;
+        gap: 6px;
+    }
+
+    .chip.inflow.diagram-period {
+        padding-inline: 8px;
+        font-size: 12px;
+    }
+}
+
+#water-level-diagram {
+    scroll-margin-top: 85px;
+}
+
 .chip.outflow {
     background: #fff4ec;
     border-color: #ffe1c9;

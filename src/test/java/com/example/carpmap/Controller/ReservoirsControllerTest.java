@@ -24,12 +24,21 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.servlet.ModelAndView;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -162,9 +171,9 @@ class ReservoirsControllerTest {
         when(reservoirsService.getDetailsByUrlName("test-reservoir")).thenReturn(detailsDTO);
         when(pictureService.getAllReservoirPictureByName("Test Reservoir")).thenReturn(pictures);
         when(informationService.getInfoReservoir("Test Reservoir")).thenReturn(info);
-        when(informationService.getDiagramInformation("Test Reservoir")).thenReturn(diagram);
+        when(informationService.getDiagramInformation("Test Reservoir", 3)).thenReturn(diagram);
 
-        ModelAndView result = reservoirsController.details("test-reservoir", request);
+        ModelAndView result = reservoirsController.details("test-reservoir", request, 3, false);
 
         assertEquals("reservoirsDetails", result.getViewName());
         assertSame(detailsDTO, result.getModel().get("details"));
@@ -179,11 +188,46 @@ class ReservoirsControllerTest {
     }
 
     @Test
+    void details_ShouldRenderTheSelectedPeriodAndItsPointsInTheDiagramFragment() {
+        ReservoirsDetailsDTO details = new ReservoirsDetailsDTO();
+        details.setName("Test Reservoir");
+        when(reservoirsService.getDetailsByUrlName("test-reservoir")).thenReturn(details);
+        when(informationService.getDiagramInformation("Test Reservoir", 16)).thenReturn(List.of(
+                createDiagram(LocalDate.of(2026, 1, 13), 50.0, 60.0),
+                createDiagram(LocalDate.of(2026, 12, 14), 70.0, 80.0)));
+
+        ModelAndView result = reservoirsController.details("test-reservoir", request, 16, true);
+        assertEquals("reservoirsDetails :: waterLevelDiagram", result.getViewName());
+        verify(pictureService, never()).getAllReservoirPictureByName("Test Reservoir");
+        verify(informationService, never()).getInfoReservoir("Test Reservoir");
+
+        ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver();
+        resolver.setPrefix("templates/");
+        resolver.setSuffix(".html");
+        resolver.setCharacterEncoding("UTF-8");
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.setTemplateResolver(resolver);
+        MockServletContext servletContext = new MockServletContext();
+        JakartaServletWebApplication web = JakartaServletWebApplication.buildApplication(servletContext);
+        WebContext context = new WebContext(
+                web.buildExchange(new MockHttpServletRequest(servletContext), new MockHttpServletResponse()),
+                Locale.forLanguageTag("bg"), result.getModel());
+        String html = engine.process("reservoirsDetails", Set.of("waterLevelDiagram"), context);
+
+        assertTrue(html.contains("?months=3#water-level-diagram"));
+        assertTrue(html.contains("?months=6#water-level-diagram"));
+        assertTrue(html.contains("?months=12#water-level-diagram"));
+        assertTrue(html.contains("?months=16#water-level-diagram\" aria-current=\"true\""));
+        assertTrue(html.contains("13.01.26"));
+        assertTrue(html.contains("14.12.26"));
+    }
+
+    @Test
     void details_ShouldRedirectToReservoirsByType_WhenUrlNameIsReservoirsAllAndDetailsMissing() {
         when(request.getRemoteAddr()).thenReturn("127.0.0.1");
         when(reservoirsService.getDetailsByUrlName("reservoirsAll")).thenReturn(null);
 
-        ModelAndView result = reservoirsController.details("reservoirsAll", request);
+        ModelAndView result = reservoirsController.details("reservoirsAll", request, 3, false);
 
         assertEquals("redirect:/reservoirs/reservoirsByType/reservoirs", result.getViewName());
         verify(reservoirsService, never()).isReservoirId("reservoirsAll");
@@ -197,7 +241,7 @@ class ReservoirsControllerTest {
         when(reservoirsService.getDetailsByUrlName("123")).thenReturn(null);
         when(reservoirsService.isReservoirId("123")).thenReturn(reservoirIDDTO);
 
-        ModelAndView result = reservoirsController.details("123", request);
+        ModelAndView result = reservoirsController.details("123", request, 3, false);
 
         assertEquals("redirect:/reservoirs/canonical-url", result.getViewName());
         assertEquals(HttpStatus.MOVED_PERMANENTLY, result.getStatus());
@@ -209,7 +253,7 @@ class ReservoirsControllerTest {
         when(reservoirsService.getDetailsByUrlName("missing")).thenReturn(null);
         when(reservoirsService.isReservoirId("missing")).thenReturn(null);
 
-        ModelAndView result = reservoirsController.details("missing", request);
+        ModelAndView result = reservoirsController.details("missing", request, 3, false);
 
         assertEquals("errors/errorFindPage", result.getViewName());
         assertEquals(HttpStatus.NOT_FOUND, result.getStatus());

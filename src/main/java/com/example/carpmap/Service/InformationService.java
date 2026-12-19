@@ -15,5 +15,5 @@ public interface InformationService {
 
     InfoReservoirDTO getInfoReservoir(String name);
 
-    List<DiagramInfoDTO> getDiagramInformation(String name);
+    List<DiagramInfoDTO> getDiagramInformation(String name, int months);
 }

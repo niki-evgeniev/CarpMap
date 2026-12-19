@@ -83,8 +83,11 @@ public class InformationServiceImpl implements InformationService {
     }
 
     @Override
-    public List<DiagramInfoDTO> getDiagramInformation(String name) {
+    public List<DiagramInfoDTO> getDiagramInformation(String name, int months) {
         String apiReservoirInfo = "http://localhost:8181/api/getDiagramInfo/" + name;
+        if (months != 3) {
+            apiReservoirInfo += "?months=" + months;
+        }
         List<DiagramInfoDTO> diag = getDiagramInfoDTOS(apiReservoirInfo);
         return diag;
     }

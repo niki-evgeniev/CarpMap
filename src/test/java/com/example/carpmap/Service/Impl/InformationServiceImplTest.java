@@ -153,7 +153,7 @@ class InformationServiceImplTest {
         diagramInfoDTO.setReservoirName("Test Reservoir");
         when(responseSpec.bodyToFlux(DiagramInfoDTO.class)).thenReturn(Flux.just(diagramInfoDTO));
 
-        List<DiagramInfoDTO> result = informationService.getDiagramInformation("test-reservoir");
+        List<DiagramInfoDTO> result = informationService.getDiagramInformation("test-reservoir", 3);
 
         assertEquals(List.of(diagramInfoDTO), result);
     }
@@ -162,7 +162,7 @@ class InformationServiceImplTest {
     void getDiagramInformation_ShouldReturnNull_WhenWebClientFails() {
         when(responseSpec.bodyToFlux(DiagramInfoDTO.class)).thenThrow(new RuntimeException("API error"));
 
-        List<DiagramInfoDTO> result = informationService.getDiagramInformation("test-reservoir");
+        List<DiagramInfoDTO> result = informationService.getDiagramInformation("test-reservoir", 3);
 
         assertNull(result);
     }

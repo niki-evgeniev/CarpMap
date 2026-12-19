@@ -240,15 +240,28 @@
         <div class="container">
             <th:block th:replace="~{fragments/advertisement}"></th:block>
         </div>
-        <div th:if="${diagramInfo != null  and diagramInfo.size() != 0}"
-             class="product-title text-bold my-3 text-start"
-             th:text="'Тримесечна диаграма на нивото на водата. Данните се събират в началото на първия работен ден от всяка седмица в 20:00ч.'">
-        </div>
-
-        <div th:if="${diagramInfo != null  and diagramInfo.size() != 0}"
-             th:object="${diagramInfo}">
-            <th:block th:replace="~{fragments/diagram}"></th:block>
-        </div>
+        <section id="water-level-diagram" th:fragment="waterLevelDiagram"
+                 th:if="${diagramMonths != 3 or (diagramInfo != null and !diagramInfo.isEmpty())}"
+                 aria-label="Диаграма на нивото на водата">
+            <div class="product-title text-bold my-3 text-start"
+                 th:text="${diagramMonths == 3}
+                     ? 'Тримесечна диаграма на нивото на водата. Данните се събират в началото на първия работен ден от всяка седмица в 20:00ч.'
+                     : |Диаграма на нивото на водата за ${diagramMonths} месеца.|">
+            </div>
+            <div class="flow-row diagram-periods mb-3" role="group" aria-label="Период на диаграмата">
+                <a class="chip inflow diagram-period"
+                   th:each="period : ${diagramPeriods}"
+                   th:href="@{/reservoirs/{name}(name=${diagramUrlName},months=${period})} + '#water-level-diagram'"
+                   th:attr="aria-current=${period == diagramMonths ? 'true' : null}">
+                    <span th:text="|${period} месеца|"></span>
+                </a>
+            </div>
+            <th:block th:if="${diagramInfo != null and !diagramInfo.isEmpty()}">
+                <th:block th:replace="~{fragments/diagram}"></th:block>
+            </th:block>
+            <p th:if="${diagramInfo == null or diagramInfo.isEmpty()}">Няма данни за избрания период.</p>
+        </section>
+        <script th:src="@{/js/reservoir-diagram.js}" defer></script>
 
 
         <script>
